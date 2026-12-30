@@ -103,6 +103,9 @@ export default (): ExpoConfig => {
     },
     extra: {
       router: {},
+      eas: {
+        projectId: 'f04095f6-4095-4c5b-8478-7ad4b938e125',
+      },
       bundleVersion,
     },
   };
