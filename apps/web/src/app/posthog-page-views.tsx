@@ -17,7 +17,7 @@ export function PostHogPageViews() {
   useEffect(() => {
     posthog.init(env.NEXT_PUBLIC_POSTHOG_KEY, {
       api_host: '/ingest',
-      ui_host: 'https://us.posthog.com',
+      ui_host: 'https://eu.posthog.com',
       cookieless_mode: 'always',
       person_profiles: 'never',
       autocapture: false,

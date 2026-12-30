@@ -8,7 +8,7 @@ let posthogInstance: PostHog | null = null;
 export function getPostHogServer() {
   if (!posthogInstance) {
     posthogInstance = new PostHog(env.NEXT_PUBLIC_POSTHOG_KEY, {
-      host: 'https://us.i.posthog.com',
+      host: 'https://eu.i.posthog.com',
       flushAt: 1,
       flushInterval: 0,
     });

@@ -67,6 +67,8 @@ Add the repository secret `DOKPLOY_API_KEY`.
 
 To get a Telegram message after each deployment, also add the secrets `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID`. For a topic in a group, add `TELEGRAM_INFRASTUCTURE_THREAD_ID`, with this spelling.
 
+The web app sends its statistics to the EU region of PostHog. If your PostHog project is in the US region, change `eu` to `us` in the PostHog addresses in `apps/web/next.config.ts`, `apps/web/src/app/posthog-page-views.tsx` and `apps/web/src/lib/posthog-server.ts`.
+
 A new `NEXT_PUBLIC_*` variable must go in three places: the GitHub environment, `build-args` in `deploy.yml`, and `ARG` and `ENV` in `apps/web/Dockerfile`. Next.js writes these values into the code during the build, so a change needs a new build.
 
 ### Dokploy
