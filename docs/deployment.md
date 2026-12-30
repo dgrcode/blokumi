@@ -92,7 +92,13 @@ bin/web db:generate --name=describe_change
 bin/web db:migrate
 ```
 
-To apply the migrations to production, put the production values in `apps/web/.env.production`, and run:
+To apply the migrations to production, put the production values in `apps/web/.env.production`. Open the [production shell](#production-shell) with `bin/web prod`, and run this command in it:
+
+```bash
+pnpm db:migrate
+```
+
+If you do not use Ghostty, run this command from the root of the repository instead:
 
 ```bash
 (set -a; source apps/web/.env.production; set +a; bin/web db:migrate)
