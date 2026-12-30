@@ -2,6 +2,12 @@
 
 The versions before 1.0.0 were not public, so they have no commit in the public repo.
 
+## 1.0.0
+
+commit: [`8c27c14`](https://github.com/dgrcode/blokumi/commit/8c27c14)
+
+The first public version of Blokumi.
+
 ## 0.8.0
 
 ### Added
