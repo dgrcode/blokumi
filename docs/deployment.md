@@ -17,14 +17,14 @@ How to run your own copy of Blokumi.
 
 ### Icons
 
-Replace `marketing/brand/assets/icon.svg`, and make all the icons from it. You need ImageMagick and `rsvg-convert`.
+Replace the two SVG files in `marketing/brand/assets/`, without a background, and make all the icons from them. `icon-small.svg` is a simpler version for the favicon, and `icon.svg` is for everything else. You need ImageMagick and `rsvg-convert`.
 
 ```bash
 tools/brand-assets/generate-web-icons.sh
 tools/brand-assets/generate-mobile-icons.sh
 ```
 
-The mobile script makes the development icons too. It changes the color `#FEFEFE` of the SVG to yellow, so that you can tell the two apps apart.
+The mobile script makes the development icons too. It makes every solid shape of `icon.svg` yellow, so that you can tell the two apps apart. A shape is solid when `fill` is its last attribute, so a shape with `fill-opacity` after it keeps its color.
 
 ### Mobile app id
 
