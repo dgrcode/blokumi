@@ -14,7 +14,6 @@ function requireConfig() {
     R2_ACCESS_KEY_ID,
     R2_SECRET_ACCESS_KEY,
     R2_BUCKET,
-    R2_PUBLIC_URL,
   } = env;
 
   const missing = Object.entries({
@@ -22,7 +21,6 @@ function requireConfig() {
     R2_ACCESS_KEY_ID,
     R2_SECRET_ACCESS_KEY,
     R2_BUCKET,
-    R2_PUBLIC_URL,
   })
     .filter(([, value]) => !value)
     .map(([name]) => name);
@@ -32,11 +30,10 @@ function requireConfig() {
   }
 
   return {
-    accountId: R2_ACCOUNT_ID!,
+    endpoint: `https://${R2_ACCOUNT_ID!}.r2.cloudflarestorage.com`,
     accessKeyId: R2_ACCESS_KEY_ID!,
     secretAccessKey: R2_SECRET_ACCESS_KEY!,
     bucket: R2_BUCKET!,
-    publicUrl: R2_PUBLIC_URL!,
   };
 }
 
@@ -48,7 +45,7 @@ let client: S3Client | undefined;
 function getClient(config: ReturnType<typeof requireConfig>) {
   client ??= new S3Client({
     region: 'auto',
-    endpoint: `https://${config.accountId}.r2.cloudflarestorage.com`,
+    endpoint: config.endpoint,
     credentials: {
       accessKeyId: config.accessKeyId,
       secretAccessKey: config.secretAccessKey,
@@ -58,6 +55,10 @@ function getClient(config: ReturnType<typeof requireConfig>) {
   return client;
 }
 
+/**
+ * Puts an object in the bucket and returns its S3 API url. The url opens only
+ * with a signed request.
+ */
 export async function uploadObject({
   key,
   body,
@@ -80,5 +81,5 @@ export async function uploadObject({
     { abortSignal: AbortSignal.timeout(uploadTimeoutMs) }
   );
 
-  return `${config.publicUrl.replace(/\/$/, '')}/${key}`;
+  return `${config.endpoint}/${config.bucket}/${key}`;
 }
