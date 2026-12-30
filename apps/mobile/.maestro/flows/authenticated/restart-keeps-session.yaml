@@ -1,0 +1,19 @@
+# After a restart, the session stays and Home shows the seeded
+# entries.
+appId: ${MAESTRO_APP_ID}
+tags:
+  - level-1
+  - authenticated
+---
+- launchApp:
+    clearState: true
+- runFlow:
+    file: ../subflows/login.yaml
+- runFlow:
+    file: ../subflows/seed.yaml
+    env:
+      FIXTURE: basic
+- assertVisible: Eggs on toast.*
+- runFlow: ../subflows/restart.yaml
+- assertVisible: Eggs on toast.*
+- assertVisible: Chicken and rice bowl.*

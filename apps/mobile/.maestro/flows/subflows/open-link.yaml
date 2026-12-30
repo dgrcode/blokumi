@@ -1,0 +1,9 @@
+# Opens the deep link in LINK and waits until an element with an id that
+# matches the regex in EXPECT shows.
+appId: ${MAESTRO_APP_ID}
+---
+- openLink: ${LINK}
+- extendedWaitUntil:
+    visible:
+      id: ${EXPECT}
+    timeout: 60000

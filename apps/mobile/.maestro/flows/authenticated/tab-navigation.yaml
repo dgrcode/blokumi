@@ -1,0 +1,148 @@
+# Requires MAESTRO_TEST_EMAIL and MAESTRO_TEST_PASSWORD.
+appId: ${MAESTRO_APP_ID}
+tags:
+  - level-2
+  - smoke
+  - authenticated
+---
+- launchApp:
+    clearState: true
+- runFlow:
+    file: ../subflows/login.yaml
+- assertVisible:
+    id: home-date-picker
+    text: Today
+- swipe:
+    direction: RIGHT
+- assertVisible:
+    id: home-date-picker
+    text: Today
+- tapOn:
+    id: home-date-picker
+- assertVisible:
+    id: home-calendar
+- evalScript: >-
+    ${output.yesterdayId = (function () {
+      var yesterday = new Date();
+      yesterday.setDate(yesterday.getDate() - 1);
+      var month = ('0' + (yesterday.getMonth() + 1)).slice(-2);
+      var day = ('0' + yesterday.getDate()).slice(-2);
+      return 'home-date-' + yesterday.getFullYear() + '-' + month + '-' + day;
+    })()}
+- runFlow:
+    when:
+      notVisible:
+        id: ${output.yesterdayId}
+    commands:
+      - tapOn: Previous month
+- tapOn:
+    id: ${output.yesterdayId}
+- assertVisible:
+    id: home-date-picker
+    text: Yesterday
+- swipe:
+    direction: RIGHT
+- assertVisible:
+    id: home-date-picker
+    text: Yesterday
+- tapOn:
+    id: tab-add-button
+- assertVisible:
+    id: log-food-screen
+- assertVisible:
+    id: log-food-date
+- tapOn: Cancel
+- assertVisible:
+    id: home-date-picker
+    text: Yesterday
+- tapOn:
+    id: analytics-button
+- assertVisible:
+    id: analytics-title
+    text: Analytics
+- tapOn:
+    id: tab-add-button
+- assertVisible:
+    id: log-food-screen
+- tapOn: Cancel
+- assertVisible:
+    id: analytics-title
+    text: Analytics
+- tapOn:
+    id: home-button
+- assertVisible:
+    id: home-date-picker
+    text: Today
+- tapOn:
+    id: home-date-picker
+- assertVisible:
+    id: home-calendar
+- runFlow:
+    when:
+      notVisible:
+        id: ${output.yesterdayId}
+    commands:
+      - tapOn: Previous month
+- tapOn:
+    id: ${output.yesterdayId}
+- swipe:
+    direction: LEFT
+- assertVisible:
+    id: analytics-title
+    text: Analytics
+- swipe:
+    direction: LEFT
+- assertVisible:
+    id: products-screen
+- tapOn:
+    id: tab-add-button
+- assertVisible:
+    id: product-form-name
+- tapOn:
+    id: product-form-cancel
+- assertVisible:
+    id: products-screen
+- swipe:
+    direction: RIGHT
+- assertVisible:
+    id: analytics-title
+    text: Analytics
+- tapOn:
+    id: home-button
+- assertVisible:
+    id: home-date-picker
+    text: Today
+- tapOn:
+    id: home-date-picker
+- runFlow:
+    when:
+      notVisible:
+        id: ${output.yesterdayId}
+    commands:
+      - tapOn: Previous month
+- tapOn:
+    id: ${output.yesterdayId}
+- tapOn:
+    id: home-button
+- assertVisible:
+    id: home-date-picker
+    text: Today
+- tapOn:
+    id: home-date-picker
+- runFlow:
+    when:
+      notVisible:
+        id: ${output.yesterdayId}
+    commands:
+      - tapOn: Previous month
+- tapOn:
+    id: ${output.yesterdayId}
+- tapOn:
+    id: products-button
+- assertVisible:
+    id: products-screen
+- tapOn:
+    id: home-button
+- assertVisible:
+    id: home-date-picker
+    text: Today

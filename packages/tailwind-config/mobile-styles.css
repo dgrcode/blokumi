@@ -1,0 +1,149 @@
+/* Mobile Tailwind CSS configuration for @workspace (Uniwind compatible) */
+
+@theme {
+  /* Design system: macro data series, the same in every theme. */
+  --color-data-protein: #ffa00a;
+  --color-data-carbs: #ffd608;
+  --color-data-fat: #c05af2;
+
+  /* Design system: links and unread marks, the same in every theme. */
+  --color-info: #1151ff;
+
+  /* Design system: warnings that need a decision, the same in every theme. */
+  --color-warning: #f26b1d;
+
+  /* The backdrop behind a menu or a sheet, the same in every theme. */
+  --color-overlay: rgba(0, 0, 0, 0.45);
+
+  /* Design system: font families. React Native needs one family per weight. */
+  --font-body: 'Inter_400Regular';
+  --font-body-medium: 'Inter_500Medium';
+  --font-body-semibold: 'Inter_600SemiBold';
+}
+
+/* Design system: the type scale. */
+@utility type-heading-xl {
+  font-family: 'Inter_600SemiBold';
+  font-size: 34px;
+  line-height: 38px;
+  letter-spacing: -0.8px;
+}
+
+@utility type-heading-lg {
+  font-family: 'Inter_600SemiBold';
+  font-size: 24px;
+  line-height: 29px;
+}
+
+@utility type-heading-md {
+  font-family: 'Inter_600SemiBold';
+  font-size: 16px;
+  line-height: 24px;
+}
+
+@utility type-numeric-xl {
+  font-family: 'Inter_600SemiBold';
+  font-size: 56px;
+  line-height: 64px;
+  letter-spacing: -1.12px;
+}
+
+@utility type-body-sm {
+  font-family: 'Inter_400Regular';
+  font-size: 15px;
+  line-height: 22px;
+}
+
+@utility type-body-md {
+  font-family: 'Inter_400Regular';
+  font-size: 16px;
+  line-height: 24px;
+}
+
+/* The text of a text input, and of a unit label next to it. */
+@utility type-input {
+  font-family: 'Inter_400Regular';
+  font-size: 16px;
+}
+
+@utility type-body-strong {
+  font-family: 'Inter_500Medium';
+  font-size: 16px;
+  line-height: 24px;
+}
+
+@utility type-caption-md {
+  font-family: 'Inter_500Medium';
+  font-size: 14px;
+  line-height: 21px;
+}
+
+@utility type-caption-sm {
+  font-family: 'Inter_500Medium';
+  font-size: 12px;
+  line-height: 18px;
+}
+
+@utility type-label-caps {
+  font-family: 'Inter_600SemiBold';
+  font-size: 12px;
+  line-height: 18px;
+  letter-spacing: 0.72px;
+  text-transform: uppercase;
+}
+
+@utility type-mono-md {
+  font-family: 'IBMPlexMono_400Regular';
+  font-size: 14px;
+  line-height: 21px;
+}
+
+@layer theme {
+  :root {
+    /* Light theme */
+    @variant light {
+      /* The page, and the text and icons on it. */
+      --color-background: #ffffff;
+      --color-foreground: #111111;
+      /* The fill of a main button or a selected item, and the content on it. */
+      --color-primary: #111111;
+      --color-primary-foreground: #ffffff;
+      /* A neutral fill: a secondary button, a progress track, an empty cell, a pressed item. */
+      --color-secondary: #cacacb;
+      /* Text and icons with less emphasis. */
+      --color-muted-foreground: #707072;
+      --color-destructive: #e12d39;
+      --color-border: #cacacb;
+      /* The fill of a card, a field or a pill. */
+      --color-soft-cloud: #f5f5f5;
+      /* A layer above the screen, such as a bottom sheet or a menu. */
+      --color-raised: #ffffff;
+      /* A segmented control's track, and its selected segment. */
+      --color-control: #eeeef0;
+      --color-control-active: #ffffff;
+      --color-stone: #9e9ea0;
+      --color-success: #007d48;
+      /* The calorie series in charts and bars. */
+      --color-data-calories: #111111;
+    }
+
+    /* Dark theme */
+    @variant dark {
+      --color-background: #111111;
+      --color-foreground: #ffffff;
+      --color-primary: #ffffff;
+      --color-primary-foreground: #111111;
+      --color-secondary: #39393b;
+      --color-muted-foreground: #9e9ea0;
+      --color-destructive: #ef4650;
+      --color-border: #39393b;
+      --color-soft-cloud: #1c1c1e;
+      --color-raised: #2c2c2e;
+      --color-control: #323236;
+      --color-control-active: #636366;
+      --color-stone: #9e9ea0;
+      --color-success: #1eaa52;
+      --color-data-calories: #ffffff;
+    }
+  }
+}

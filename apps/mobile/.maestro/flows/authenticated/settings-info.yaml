@@ -1,0 +1,57 @@
+# Settings shows the email of the signed-in user, the privacy switches and the app
+# version. A privacy switch turns on only after the user confirms in the sheet.
+appId: ${MAESTRO_APP_ID}
+tags:
+  - level-3
+  - authenticated
+---
+- launchApp:
+    clearState: true
+- runFlow:
+    file: ../subflows/login.yaml
+- tapOn:
+    id: home-settings-button
+- extendedWaitUntil:
+    visible:
+      id: settings-screen
+    timeout: 10000
+- scrollUntilVisible:
+    element: App version.*
+- assertVisible: Email
+- assertVisible: ${MAESTRO_TEST_EMAIL || "user@example.com"}
+- assertVisible: App version
+- assertVisible:
+    id: settings-share-meals
+- assertVisible:
+    id: settings-share-usage
+- assertVisible:
+    id: settings-export-data
+- assertVisible:
+    id: settings-import-data
+- assertVisible: '[0-9]+\.[0-9]+\.[0-9]+'
+
+# The sheet can be closed without a change, and it asks again.
+- tapOn:
+    id: settings-share-meals
+- tapOn: Not now
+- waitForAnimationToEnd
+- tapOn:
+    id: settings-share-meals
+- tapOn:
+    id: settings-share-meals-confirm
+- waitForAnimationToEnd
+
+# The switch is on, so the row shows only the information.
+- tapOn:
+    id: settings-share-meals-info
+- assertNotVisible:
+    id: settings-share-meals-confirm
+- tapOn: Close
+- waitForAnimationToEnd
+
+# The switch turns off without the sheet.
+- tapOn:
+    id: settings-share-meals
+- waitForAnimationToEnd
+- assertNotVisible:
+    id: settings-share-meals-confirm

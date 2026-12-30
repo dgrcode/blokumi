@@ -1,0 +1,101 @@
+# Find by name fills the product form, and a scan for a saved
+# product compares, matches or merges. Needs both apps in mock mode
+# (bin/web dev:maestro and bin/mobile dev:maestro), the search cassette
+# "nutella", and decision cassettes for "Granola bar" and "Hazelnut spread".
+appId: ${MAESTRO_APP_ID}
+tags:
+  - level-1
+  - authenticated
+---
+- launchApp:
+    clearState: true
+- runFlow:
+    file: ../subflows/login.yaml
+- runFlow:
+    file: ../subflows/seed.yaml
+    env:
+      FIXTURE: products
+
+# Find by name fills a new product.
+- runFlow: ../subflows/open-scanner.yaml
+- runFlow: ../subflows/find-nutella.yaml
+- extendedWaitUntil:
+    visible:
+      id: new-product-screen
+    timeout: 10000
+- assertVisible:
+    id: product-form-name
+    text: Nutella
+- tapOn:
+    id: product-form-save
+- extendedWaitUntil:
+    visible:
+      id: product-screen
+    timeout: 10000
+- tapOn: Back to products
+
+# The same barcode again offers the saved product.
+- runFlow: ../subflows/open-scanner.yaml
+- runFlow: ../subflows/find-nutella.yaml
+- extendedWaitUntil:
+    visible:
+      id: product-scan-duplicate
+    timeout: 15000
+- tapOn: Open saved product
+- extendedWaitUntil:
+    visible:
+      id: product-screen
+    timeout: 10000
+- assertVisible: Nutella
+- tapOn: Back to products
+
+# A different food gives a mismatch. Same product, Keep separate,
+# then Use these values.
+- tapOn:
+    id: products-search
+- inputText: Granola
+- tapOn: Open Granola bar, to verify
+- tapOn:
+    id: product-scan-button
+- runFlow: ../subflows/find-nutella.yaml
+- extendedWaitUntil:
+    visible:
+      id: product-scan-mismatch
+    timeout: 15000
+- tapOn: Same product
+- extendedWaitUntil:
+    visible:
+      id: product-scan-duplicate
+    timeout: 10000
+- tapOn: Keep separate
+- extendedWaitUntil:
+    visible:
+      id: product-scan-compare
+    timeout: 10000
+- tapOn: Use these values
+- extendedWaitUntil:
+    notVisible:
+      id: product-verify-button
+    timeout: 10000
+- tapOn: Back to products
+
+# The same food with the same barcode merges into the saved product.
+- tapOn:
+    id: products-search-clear
+- tapOn:
+    id: products-search
+- inputText: Hazelnut
+- tapOn: Open Hazelnut spread, to verify
+- tapOn:
+    id: product-scan-button
+- runFlow: ../subflows/find-nutella.yaml
+- extendedWaitUntil:
+    visible:
+      id: product-scan-duplicate
+    timeout: 15000
+- tapOn: Merge
+- extendedWaitUntil:
+    visible:
+      id: product-screen
+    timeout: 10000
+- assertVisible: Nutella

@@ -1,0 +1,20 @@
+# From an open scan screen: Find by name, search "nutella" and pick one result.
+# Uses the search cassette "nutella" in apps/web/mocks.
+appId: ${MAESTRO_APP_ID}
+---
+- extendedWaitUntil:
+    visible:
+      id: product-scan-find-by-name
+    timeout: 10000
+- tapOn:
+    id: product-scan-find-by-name
+- tapOn:
+    id: product-scan-search
+- inputText: nutella
+- pressKey: Enter
+- extendedWaitUntil:
+    visible:
+      id: product-scan-result-0012970425035
+    timeout: 15000
+- tapOn:
+    id: product-scan-result-0012970425035

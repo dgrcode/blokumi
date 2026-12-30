@@ -1,0 +1,38 @@
+# Reusable login steps. Defaults to the local seeded dev user.
+# Runs against another backend should set MAESTRO_TEST_EMAIL and MAESTRO_TEST_PASSWORD.
+appId: ${MAESTRO_APP_ID}
+---
+- runFlow:
+    when:
+      true: ${MAESTRO_DEV_CLIENT_URL != null}
+    commands:
+      - runFlow:
+          file: open-link.yaml
+          env:
+            LINK: ${MAESTRO_DEV_CLIENT_URL}
+            EXPECT: login-email-input|analytics-button
+- extendedWaitUntil:
+    visible:
+      id: login-email-input|analytics-button
+    timeout: 60000
+- runFlow:
+    when:
+      visible:
+        id: login-email-input
+    commands:
+      - tapOn:
+          id: login-email-input
+      - inputText: ${MAESTRO_TEST_EMAIL || "user@example.com"}
+      - tapOn:
+          id: login-password-input
+      - inputText: ${MAESTRO_TEST_PASSWORD || "password"}
+      - tapOn:
+          id: login-submit-button
+      - extendedWaitUntil:
+          visible:
+            id: analytics-button
+          timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: analytics-button
+    timeout: 20000

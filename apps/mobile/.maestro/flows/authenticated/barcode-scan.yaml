@@ -1,0 +1,44 @@
+# A scanned barcode that Open Food Facts does not know shows a message,
+# and a known barcode fills the new product form. The test barcode field
+# replaces the camera, so Metro must run in mock mode (bin/mobile
+# dev:maestro). Uses the product cassettes in apps/web/mocks.
+appId: ${MAESTRO_APP_ID}
+tags:
+  - level-1
+  - authenticated
+---
+- launchApp:
+    clearState: true
+    permissions:
+      camera: allow
+- runFlow:
+    file: ../subflows/login.yaml
+- runFlow: ../subflows/open-scanner.yaml
+
+- tapOn:
+    id: product-scan-test-barcode
+- inputText: '0000000000000'
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: Open Food Facts does not know 0000000000000.
+    timeout: 15000
+- tapOn:
+    id: product-scan-again
+
+- tapOn:
+    id: product-scan-test-barcode
+- inputText: '0012970425035'
+- pressKey: Enter
+- extendedWaitUntil:
+    visible:
+      id: new-product-screen
+    timeout: 15000
+- assertVisible:
+    id: product-form-name
+    text: Nutella
+- tapOn:
+    id: product-form-save
+- extendedWaitUntil:
+    visible:
+      id: product-screen
+    timeout: 10000

@@ -1,0 +1,7 @@
+/* Component-level styles for the UI package */
+@import 'tailwindcss';
+@import '@workspace/tailwind-config';
+
+@source './components/**/*.{ts,tsx}';
+@source './hooks/**/*.{ts,tsx}';
+@source './lib/**/*.{ts,tsx}';

@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Publishes an EAS update to the production channel, with the variables of the
+# production environment on the EAS servers.
+#
+# Usage: bin/eas-update --message "Describe the update" [extra eas update args...]
+set -euo pipefail
+
+cd "$(dirname "${BASH_SOURCE[0]}")/../apps/mobile"
+# Expo loads apps/mobile/.env into the bundle by default, and that file holds
+# development values.
+export EXPO_NO_DOTENV=1
+exec pnpm exec eas update --channel production --environment production "$@"

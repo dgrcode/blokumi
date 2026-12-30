@@ -1,0 +1,18 @@
+# Stops the app and starts it again without a state reset, then waits for Home.
+appId: ${MAESTRO_APP_ID}
+---
+- stopApp
+- launchApp
+- runFlow:
+    when:
+      true: ${MAESTRO_DEV_CLIENT_URL != null}
+    commands:
+      - runFlow:
+          file: open-link.yaml
+          env:
+            LINK: ${MAESTRO_DEV_CLIENT_URL}
+            EXPECT: login-email-input|analytics-button
+- extendedWaitUntil:
+    visible:
+      id: analytics-button
+    timeout: 60000

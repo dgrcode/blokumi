@@ -1,0 +1,16 @@
+{
+  "key": "0000000000000",
+  "request": {
+    "method": "GET",
+    "url": "https://world.openfoodfacts.org/api/v2/product/0000000000000?fields=code%2Cproduct_name%2Cbrands%2Cproduct_quantity_unit%2Cnutriments"
+  },
+  "response": {
+    "status": 404,
+    "contentType": "application/json",
+    "body": {
+      "code": "0000000000000",
+      "status": 0,
+      "status_verbose": "product not found"
+    }
+  }
+}

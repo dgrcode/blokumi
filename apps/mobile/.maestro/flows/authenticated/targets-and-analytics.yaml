@@ -1,0 +1,64 @@
+# The Analytics week, and a targets change that Settings shows.
+# The target menu on Home is missing: Maestro cannot see the items of the
+# menu on iOS. See https://github.com/mobile-dev-inc/maestro/issues/2451
+appId: ${MAESTRO_APP_ID}
+tags:
+  - level-1
+  - authenticated
+---
+- launchApp:
+    clearState: true
+- runFlow:
+    file: ../subflows/login.yaml
+- runFlow:
+    file: ../subflows/seed.yaml
+    env:
+      FIXTURE: week
+
+# The week shows the calories of the seeded days.
+- tapOn:
+    id: analytics-button
+- extendedWaitUntil:
+    visible:
+      id: analytics-title
+    timeout: 10000
+- assertVisible: '.*: 1,028 kcal'
+- tapOn:
+    id: home-button
+
+# Change the targets from Settings.
+- tapOn:
+    id: home-settings-button
+- extendedWaitUntil:
+    visible:
+      id: settings-screen
+    timeout: 10000
+- tapOn:
+    id: settings-edit-targets
+- extendedWaitUntil:
+    visible:
+      id: targets-screen
+    timeout: 10000
+- longPressOn:
+    id: targets-blocks-per-day
+# On Android, the long press already selects the whole number.
+- tapOn:
+    text: Select All
+    optional: true
+- inputText: '14'
+- tapOn:
+    id: targets-fat-multiplier-4
+- tapOn:
+    id: targets-blocks-help
+- assertVisible: What is a block\?
+- tapOn: OK
+- tapOn:
+    id: save-targets-button
+- extendedWaitUntil:
+    visible:
+      id: settings-screen
+    timeout: 10000
+
+# The Settings rows show the new targets.
+- assertVisible: .*14/day.*
+- assertVisible: .*×4.*

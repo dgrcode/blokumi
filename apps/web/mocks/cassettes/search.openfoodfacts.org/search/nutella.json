@@ -1,0 +1,288 @@
+{
+  "key": "nutella",
+  "request": {
+    "method": "GET",
+    "url": "https://search.openfoodfacts.org/search?q=nutella&page_size=20&fields=code%2Cproduct_name%2Cbrands%2Cproduct_quantity_unit%2Cnutriments"
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "hits": [
+        {
+          "code": "00000024",
+          "brands": [
+            "xx:nutella"
+          ],
+          "nutriments": {
+            "proteins_100g": 75.07508
+          },
+          "product_name": "Croccante con pistacchi e miele",
+          "_score": 12.310505
+        },
+        {
+          "code": "0012970425035",
+          "brands": [
+            "xx:nutella"
+          ],
+          "nutriments": {
+            "energy-kcal_100g": 539,
+            "energy-kj_100g": 2227.89998912811,
+            "fat_100g": 30.8999996185303,
+            "saturated-fat_100g": 10.6000003814697,
+            "carbohydrates_100g": 57.5,
+            "sugars_100g": 56.2999992370605,
+            "proteins_100g": 6.30000019073486
+          },
+          "product_name": "Nutella",
+          "_score": 12.310505
+        },
+        {
+          "code": "0042285009330",
+          "brands": [
+            "xx:nutella"
+          ],
+          "nutriments": {
+            "energy-kcal_100g": 540.54054054054,
+            "fat_100g": 29.72972972973,
+            "saturated-fat_100g": 10.810810810811,
+            "carbohydrates_100g": 59.459459459459,
+            "sugars_100g": 56.756756756757,
+            "proteins_100g": 5.4054054054054,
+            "fiber_100g": 2.7027027027027,
+            "salt_100g": 0.10135135135135,
+            "sodium_100g": 0.04054054054054
+          },
+          "product_name": "Nutella",
+          "_score": 12.310505
+        },
+        {
+          "code": "0048424401621",
+          "brands": [
+            "xx:nutella"
+          ],
+          "product_name": "Nutella",
+          "_score": 12.310505
+        },
+        {
+          "code": "0048444408112",
+          "brands": [
+            "xx:nutella"
+          ],
+          "product_name": "Nutella",
+          "_score": 12.310505
+        },
+        {
+          "code": "0077855496555",
+          "brands": [
+            "xx:nutella"
+          ],
+          "product_quantity_unit": "g",
+          "product_name": "nutella",
+          "_score": 12.310505
+        },
+        {
+          "code": "0098008950076",
+          "brands": [
+            "xx:nutella"
+          ],
+          "nutriments": {
+            "energy-kcal_100g": 540.54054054054,
+            "energy-kj_100g": 2202.7027027027,
+            "fat_100g": 29.72972972973,
+            "saturated-fat_100g": 10.810810810811,
+            "carbohydrates_100g": 59.459459459459,
+            "sugars_100g": 56.756756756757,
+            "proteins_100g": 5.4054054054054,
+            "salt_100g": 0.10135135135135,
+            "sodium_100g": 0.04054054054054
+          },
+          "product_name": "Nutella",
+          "_score": 12.310505
+        },
+        {
+          "code": "04244738",
+          "product_name": "Nutella",
+          "_score": 12.310505
+        },
+        {
+          "code": "05445363",
+          "brands": [
+            "xx:nutella"
+          ],
+          "nutriments": {
+            "energy-kcal_100g": 37.04589,
+            "fat_100g": 1,
+            "saturated-fat_100g": 0.3,
+            "carbohydrates_100g": 5.5,
+            "sugars_100g": 1.4,
+            "proteins_100g": 0.8,
+            "fiber_100g": 1.2,
+            "salt_100g": 0.48,
+            "sodium_100g": 0.192
+          },
+          "product_name": "Nutella",
+          "_score": 12.310505
+        },
+        {
+          "code": "06078014",
+          "brands": [
+            "xx:ferrero"
+          ],
+          "product_quantity_unit": "g",
+          "product_name": "nutella",
+          "_score": 12.310505
+        },
+        {
+          "code": "0800097759733",
+          "brands": [
+            "xx:nutella-ferrero"
+          ],
+          "product_quantity_unit": "g",
+          "nutriments": {
+            "energy-kcal_100g": 539,
+            "energy-kj_100g": 2252,
+            "fat_100g": 30.9,
+            "saturated-fat_100g": 10.6,
+            "carbohydrates_100g": 57.5,
+            "sugars_100g": 56.3,
+            "proteins_100g": 6.3,
+            "fiber_100g": 0,
+            "salt_100g": 0.17,
+            "sodium_100g": 0.068
+          },
+          "product_name": "Nutella",
+          "_score": 12.310505
+        },
+        {
+          "code": "0868013896726",
+          "product_quantity_unit": "g",
+          "nutriments": {
+            "energy-kj_100g": 0,
+            "fat_100g": 0,
+            "saturated-fat_100g": 0,
+            "carbohydrates_100g": 10.6,
+            "sugars_100g": 0,
+            "proteins_100g": 0,
+            "fiber_100g": 0,
+            "salt_100g": 0,
+            "sodium_100g": 0
+          },
+          "product_name": "nutella",
+          "_score": 12.310505
+        },
+        {
+          "code": "12230444",
+          "brands": [
+            "xx:ferrero"
+          ],
+          "product_name": "Nutella",
+          "_score": 12.310505
+        },
+        {
+          "code": "12358366",
+          "brands": [
+            "xx:ferrero"
+          ],
+          "nutriments": {
+            "energy-kcal_100g": 540.54054054054,
+            "fat_100g": 29.72972972973,
+            "saturated-fat_100g": 10.810810810811,
+            "carbohydrates_100g": 59.459459459459,
+            "sugars_100g": 56.756756756757,
+            "proteins_100g": 5.4054054054054,
+            "fiber_100g": 2.7027027027027,
+            "salt_100g": 0.10135135135135,
+            "sodium_100g": 0.04054054054054
+          },
+          "product_name": "Nutella",
+          "_score": 12.310505
+        },
+        {
+          "code": "13763349",
+          "brands": [
+            "xx:nutella"
+          ],
+          "nutriments": {
+            "energy-kcal_100g": 540.54054054054,
+            "fat_100g": 29.72972972973,
+            "saturated-fat_100g": 10.810810810811,
+            "carbohydrates_100g": 59.459459459459,
+            "sugars_100g": 56.756756756757,
+            "proteins_100g": 5.4054054054054,
+            "fiber_100g": 2.7027027027027,
+            "salt_100g": 0.10135135135135,
+            "sodium_100g": 0.04054054054054
+          },
+          "product_name": "Nutella",
+          "_score": 12.310505
+        },
+        {
+          "code": "145893751867284647",
+          "product_name": "Nutella",
+          "_score": 12.310505
+        },
+        {
+          "code": "15002686",
+          "brands": [
+            "xx:ferrero",
+            "xx:nutella"
+          ],
+          "product_name": "Nutella",
+          "_score": 12.310505
+        },
+        {
+          "code": "18025211",
+          "brands": [
+            "xx:ferrero",
+            "xx:nutella"
+          ],
+          "product_quantity_unit": "g",
+          "product_name": "Nutella",
+          "_score": 12.310505
+        },
+        {
+          "code": "18138823",
+          "brands": [
+            "xx:nutella"
+          ],
+          "nutriments": {
+            "energy-kcal_100g": 540.54054054054,
+            "fat_100g": 29.72972972973,
+            "saturated-fat_100g": 10.810810810811,
+            "carbohydrates_100g": 59.459459459459,
+            "sugars_100g": 56.756756756757,
+            "proteins_100g": 5.4054054054054,
+            "fiber_100g": 2.7027027027027,
+            "salt_100g": 0.10135135135135,
+            "sodium_100g": 0.04054054054054
+          },
+          "product_name": "Nutella",
+          "_score": 12.310505
+        },
+        {
+          "code": "22108203",
+          "brands": [
+            "xx:ferrero",
+            "xx:nutella"
+          ],
+          "product_quantity_unit": "g",
+          "product_name": "Nutella",
+          "_score": 12.310505
+        }
+      ],
+      "aggregations": null,
+      "facets": {},
+      "charts": {},
+      "page": 1,
+      "page_size": 20,
+      "page_count": 18,
+      "debug": null,
+      "took": 8,
+      "timed_out": false,
+      "count": 358,
+      "is_count_exact": true,
+      "warnings": null
+    }
+  }
+}

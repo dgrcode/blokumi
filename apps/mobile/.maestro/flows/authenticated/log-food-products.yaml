@@ -1,0 +1,68 @@
+# Log saved products from Log food, change the grams, remove
+# one, then open the entry from Home.
+appId: ${MAESTRO_APP_ID}
+tags:
+  - level-1
+  - authenticated
+---
+- launchApp:
+    clearState: true
+- runFlow:
+    file: ../subflows/login.yaml
+- runFlow:
+    file: ../subflows/seed.yaml
+    env:
+      FIXTURE: products
+- assertVisible:
+    id: home-empty
+
+# One product with changed grams.
+- tapOn:
+    id: tab-add-button
+- tapOn: My products
+- tapOn:
+    id: log-food-search
+- inputText: Banana
+- tapOn: Add Banana
+- tapOn: Grams of Banana
+- eraseText
+- inputText: '150'
+- tapOn:
+    id: log-food-save-button
+- extendedWaitUntil:
+    visible: Banana, 150 grams
+    timeout: 10000
+
+# Three products, remove one.
+- tapOn:
+    id: tab-add-button
+- tapOn: My products
+- tapOn:
+    id: log-food-search
+- inputText: Almonds
+- tapOn: Add Almonds
+- tapOn:
+    id: log-food-search
+- inputText: Apple
+- tapOn: Add Apple
+- tapOn:
+    id: log-food-search
+- inputText: Oats
+- tapOn: Add Rolled oats
+- tapOn: Remove Apple
+- assertNotVisible: Grams of Apple
+- tapOn:
+    id: log-food-save-button
+- extendedWaitUntil:
+    visible: Almonds \+ 1 more.*
+    timeout: 10000
+
+# The entry opens with the two products that stayed.
+- tapOn: Almonds \+ 1 more.*
+- extendedWaitUntil:
+    visible:
+      id: entry-detail-screen
+    timeout: 10000
+- assertVisible: Grams of Almonds
+- assertVisible: Grams of Rolled oats
+- assertNotVisible: Grams of Apple

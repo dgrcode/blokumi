@@ -1,0 +1,12 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "declaration": true,
+    "declarationMap": false,
+    "emitDeclarationOnly": true,
+    "incremental": false,
+    "noEmit": false,
+    "outDir": "../mobile/.generated/web-trpc-types"
+  },
+  "include": ["src/trpc/index.ts", "src/lib/types/index.d.ts"]
+}

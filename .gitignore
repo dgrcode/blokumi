@@ -1,0 +1,64 @@
+# hidden files
+.*
+!.gitignore
+!.prettierrc
+
+# github
+!.github/
+
+# dependencies
+node_modules
+.pnp
+.pnp.js
+
+# testing
+coverage
+
+# next.js
+.next/
+
+# production
+build
+dist
+
+# misc
+.DS_Store
+*.pem
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# local env files
+.env*.*
+!.env*.example
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+# generated tRPC type declarations consumed by the mobile app
+apps/mobile/.generated/
+
+# Maestro E2E + EAS workflows (dot dirs are ignored by .* above)
+!apps/mobile/.maestro/
+!apps/mobile/.maestro/**
+!apps/mobile/.eas/
+!apps/mobile/.eas/**
+
+tools/.env
+tools/*/data/
+
+# Raw account export; extracted evaluation sources are curated separately.
+/export-chatgpt/
+.gstack/
+
+# scratch files
+/tmp/
+
+# local AI-tool skill manager
+skills-lock.json

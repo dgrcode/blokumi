@@ -1,0 +1,143 @@
+# Create a product, edit it, then edit a logged product
+# and update its past entries.
+appId: ${MAESTRO_APP_ID}
+tags:
+  - level-1
+  - authenticated
+---
+- launchApp:
+    clearState: true
+- runFlow:
+    file: ../subflows/login.yaml
+- runFlow:
+    file: ../subflows/seed.yaml
+    env:
+      FIXTURE: basic
+- tapOn:
+    id: products-button
+- extendedWaitUntil:
+    visible:
+      id: products-screen
+    timeout: 10000
+
+# A form with a name only shows errors. Back with changes asks to
+# discard.
+- tapOn:
+    id: tab-add-button
+- extendedWaitUntil:
+    visible:
+      id: new-product-screen
+    timeout: 10000
+- tapOn:
+    id: product-form-name
+- inputText: Maestro yogurt
+- tapOn:
+    id: product-form-save
+- assertVisible:
+    id: product-form-calories-error
+- tapOn:
+    id: product-form-cancel
+- assertVisible: Discard changes?
+- tapOn: Keep editing
+- assertVisible:
+    id: new-product-screen
+
+# Fill the form and save.
+- tapOn:
+    id: product-form-calories
+- inputText: '61'
+- tapOn:
+    id: product-form-protein
+- inputText: '3.5'
+- tapOn:
+    id: product-form-carbs
+- inputText: '4.7'
+- tapOn:
+    id: product-form-fat
+- inputText: '3.3'
+- tapOn:
+    id: product-form-save
+- extendedWaitUntil:
+    visible:
+      id: product-screen
+    timeout: 10000
+- assertVisible: Maestro yogurt
+
+# Edit the product, then the product page shows the new value.
+- tapOn:
+    id: product-edit-button
+- extendedWaitUntil:
+    visible:
+      id: edit-product-screen
+    timeout: 10000
+- tapOn:
+    id: product-form-calories
+- eraseText
+- inputText: '65'
+- tapOn:
+    id: product-form-save
+- extendedWaitUntil:
+    visible:
+      id: product-screen
+    timeout: 10000
+- assertVisible: 65.*
+- tapOn: Back to products
+
+# Edit a product that an entry uses, then tap Not now.
+- tapOn:
+    id: products-search
+- inputText: egg
+- tapOn: Open Whole egg
+- extendedWaitUntil:
+    visible:
+      id: product-screen
+    timeout: 10000
+- tapOn:
+    id: product-edit-button
+- tapOn:
+    id: product-form-calories
+- eraseText
+- inputText: '150'
+- tapOn:
+    id: product-form-save
+- extendedWaitUntil:
+    visible: Update past entries\?
+    timeout: 10000
+- tapOn: Not now
+- extendedWaitUntil:
+    visible: 1 entry has old values
+    timeout: 10000
+
+# Review the past entries from the product page, apply. With one entry, the
+# entry is already selected and Select all does not show.
+- tapOn:
+    id: product-outdated-entry-products-button
+- extendedWaitUntil:
+    visible:
+      id: outdated-entry-products-screen
+    timeout: 10000
+- tapOn: Update 1 entry
+- extendedWaitUntil:
+    visible:
+      id: product-screen
+    timeout: 10000
+- assertNotVisible: 1 entry has old values
+
+# A second edit, then tap Review.
+- tapOn:
+    id: product-edit-button
+- tapOn:
+    id: product-form-protein
+- eraseText
+- inputText: '13'
+- tapOn:
+    id: product-form-save
+- extendedWaitUntil:
+    visible: Update past entries\?
+    timeout: 10000
+- tapOn:
+    id: edit-product-review-outdated-entry-products
+- extendedWaitUntil:
+    visible:
+      id: outdated-entry-products-screen
+    timeout: 10000

@@ -1,0 +1,25 @@
+# Log out from Settings, then Login shows.
+appId: ${MAESTRO_APP_ID}
+tags:
+  - level-2
+  - authenticated
+---
+- launchApp:
+    clearState: true
+- runFlow:
+    file: ../subflows/login.yaml
+- tapOn:
+    id: home-settings-button
+- extendedWaitUntil:
+    visible:
+      id: settings-screen
+    timeout: 10000
+- scrollUntilVisible:
+    element:
+      id: settings-log-out-button
+- tapOn:
+    id: settings-log-out-button
+- extendedWaitUntil:
+    visible:
+      id: login-email-input
+    timeout: 20000

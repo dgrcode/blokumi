@@ -1,0 +1,48 @@
+# Reusable unauthenticated setup. iOS can retain SecureStore/Keychain-backed
+# auth across app data clears, so explicitly sign out when a session survives.
+appId: ${MAESTRO_APP_ID}
+---
+- runFlow:
+    when:
+      true: ${MAESTRO_DEV_CLIENT_URL != null}
+    commands:
+      - runFlow:
+          file: open-link.yaml
+          env:
+            LINK: ${MAESTRO_DEV_CLIENT_URL}
+            EXPECT: login-email-input|analytics-button
+- waitForAnimationToEnd:
+    timeout: 30000
+- extendedWaitUntil:
+    visible:
+      id: login-email-input|analytics-button
+    timeout: 60000
+- runFlow:
+    when:
+      visible:
+        id: analytics-button
+    commands:
+      - tapOn:
+          id: home-button
+          optional: true
+      - tapOn:
+          id: home-settings-button
+          optional: true
+      - extendedWaitUntil:
+          visible:
+            id: login-email-input|settings-screen
+          timeout: 5000
+- runFlow:
+    when:
+      visible:
+        id: settings-screen
+    commands:
+      - scrollUntilVisible:
+          element:
+            id: settings-log-out-button
+      - tapOn:
+          id: settings-log-out-button
+- extendedWaitUntil:
+    visible:
+      id: login-email-input
+    timeout: 20000

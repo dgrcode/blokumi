@@ -1,0 +1,66 @@
+# A parse of a text logs an entry. A failed pending entry
+# shows Retry, and Discard removes it. Needs the web app in mock mode
+# (bin/web dev:maestro) and these parse cassettes in apps/web/mocks:
+# "two fried eggs and a slice of toast" and "maestro failed read" (HTTP 400).
+appId: ${MAESTRO_APP_ID}
+tags:
+  - level-1
+  - authenticated
+---
+- launchApp:
+    clearState: true
+- runFlow:
+    file: ../subflows/login.yaml
+- runFlow:
+    file: ../subflows/seed.yaml
+    env:
+      FIXTURE: products
+
+# Describe the food, then the read becomes an entry.
+- tapOn:
+    id: tab-add-button
+- tapOn:
+    id: log-food-text-input
+- inputText: two fried eggs and a slice of toast
+- tapOn:
+    id: log-food-save-button
+- extendedWaitUntil:
+    visible: Fried eggs and toast.*
+    timeout: 30000
+- assertNotVisible: Reading two fried eggs.*
+
+# A failed read shows Retry. A second failure keeps the row.
+- tapOn:
+    id: tab-add-button
+- tapOn:
+    id: log-food-text-input
+- inputText: maestro failed read
+- waitForAnimationToEnd
+- tapOn:
+    id: log-food-save-button
+- extendedWaitUntil:
+    visible: Error logging maestro failed read. Retry.
+    timeout: 30000
+- waitForAnimationToEnd
+- tapOn: Retry maestro failed read
+- extendedWaitUntil:
+    visible: Error logging maestro failed read. Retry.
+    timeout: 30000
+
+# The row opens Log food with the text. Discard removes the read.
+- tapOn: Error logging maestro failed read. Retry.
+- extendedWaitUntil:
+    visible:
+      id: log-food-discard
+    timeout: 10000
+- assertVisible:
+    id: log-food-text-input
+    text: maestro failed read
+- tapOn:
+    id: log-food-discard
+- extendedWaitUntil:
+    visible:
+      id: home-screen
+    timeout: 10000
+- assertNotVisible: maestro failed read.*
+- assertVisible: Fried eggs and toast.*

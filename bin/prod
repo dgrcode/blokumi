@@ -1,0 +1,12 @@
+#!/bin/bash
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+# Check if .env.production exists
+if [ ! -f ".env.production" ]; then
+    echo "❌ .env.production file not found!"
+    echo "Please create .env.production with your production environment variables."
+    exit 1
+fi
+
+nohup env EXTRA_SCRIPT="$SCRIPT_DIR/prod-shell" START_DIR="$PWD" IS_PRODUCTION=true ghostty --theme="Red Alert" > /dev/null 2>&1 &

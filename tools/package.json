@@ -1,0 +1,14 @@
+{
+  "name": "tools",
+  "type": "module",
+  "devDependencies": {
+    "@types/node": "^25.0.3",
+    "@types/pg": "^8.16.0",
+    "typescript": "^5.9.3",
+    "zod": "^4.2.1"
+  },
+  "dependencies": {
+    "@workspace/shared": "workspace:*",
+    "pg": "^8.16.3"
+  }
+}

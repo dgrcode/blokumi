@@ -1,0 +1,12 @@
+# From Log food: attach the newest photo of the library. The label of a photo
+# from addMedia is "Photo, 06 December, 21:48" on iOS and "Photo taken on
+# Dec 7, 2026 8:48 AM" on Android.
+appId: ${MAESTRO_APP_ID}
+---
+- tapOn: Attach from library
+- tapOn: 'Photo(,| taken on) .*'
+- tapOn: Done
+- extendedWaitUntil:
+    visible:
+      id: log-food-photo-0
+    timeout: 10000

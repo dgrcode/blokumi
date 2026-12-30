@@ -1,0 +1,104 @@
+# INT-50: two accounts on one device see only their own data. After the first
+# login, the flow does not use the login subflow, because it opens the dev
+# client link, which can reload the app and clear the query cache in memory.
+appId: ${MAESTRO_APP_ID}
+tags:
+  - level-2
+  - authenticated
+---
+- launchApp:
+    clearState: true
+- runFlow:
+    file: ../subflows/ensure-logged-out.yaml
+- runFlow:
+    file: ../subflows/login.yaml
+- runFlow:
+    file: ../subflows/seed.yaml
+    env:
+      FIXTURE: basic
+- runFlow:
+    file: ../subflows/seed.yaml
+    env:
+      FIXTURE: failedPendingEntries
+- assertVisible: Eggs on toast.*
+- scrollUntilVisible:
+    element: Retry Chicken salad
+- tapOn:
+    id: products-button
+- extendedWaitUntil:
+    visible:
+      id: products-screen
+    timeout: 10000
+- assertVisible: Open Almonds
+- tapOn:
+    id: home-button
+
+# The second account sees none of the data of the first account.
+- tapOn:
+    id: home-settings-button
+- extendedWaitUntil:
+    visible:
+      id: settings-screen
+    timeout: 10000
+- scrollUntilVisible:
+    element:
+      id: settings-log-out-button
+- tapOn:
+    id: settings-log-out-button
+- extendedWaitUntil:
+    visible:
+      id: login-email-input
+    timeout: 20000
+- tapOn:
+    id: login-email-input
+- inputText: admin@example.com
+- tapOn:
+    id: login-password-input
+- inputText: password
+- tapOn:
+    id: login-submit-button
+- extendedWaitUntil:
+    visible:
+      id: home-empty
+    timeout: 10000
+- assertNotVisible: Eggs on toast.*
+- assertNotVisible: Retry Chicken salad
+- tapOn:
+    id: products-button
+- extendedWaitUntil:
+    visible:
+      id: products-empty
+    timeout: 10000
+- assertNotVisible: Open Almonds
+- tapOn:
+    id: home-button
+
+# The first account still has its data.
+- tapOn:
+    id: home-settings-button
+- extendedWaitUntil:
+    visible:
+      id: settings-screen
+    timeout: 10000
+- scrollUntilVisible:
+    element:
+      id: settings-log-out-button
+- tapOn:
+    id: settings-log-out-button
+- extendedWaitUntil:
+    visible:
+      id: login-email-input
+    timeout: 20000
+- tapOn:
+    id: login-email-input
+- inputText: user@example.com
+- tapOn:
+    id: login-password-input
+- inputText: password
+- tapOn:
+    id: login-submit-button
+- extendedWaitUntil:
+    visible: Eggs on toast.*
+    timeout: 10000
+- scrollUntilVisible:
+    element: Retry Chicken salad

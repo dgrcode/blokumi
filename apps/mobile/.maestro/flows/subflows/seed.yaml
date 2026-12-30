@@ -1,0 +1,14 @@
+# Adds the fixture in FIXTURE for the signed-in user, then opens Home. See
+# fixtures in src/features/dev/seed.ts.
+appId: ${MAESTRO_APP_ID}
+---
+- runFlow:
+    file: open-link.yaml
+    env:
+      LINK: blokumi-dev://dev/seed?fixture=${FIXTURE}
+      EXPECT: dev-seed-done
+- runFlow:
+    file: open-link.yaml
+    env:
+      LINK: blokumi-dev://
+      EXPECT: home-screen

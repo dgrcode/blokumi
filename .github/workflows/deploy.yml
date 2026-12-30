@@ -1,0 +1,246 @@
+# .github/workflows/deploy.yml
+# Build and deploy the web app to Dokploy
+#
+# Required GitHub secrets (repository):
+#   - DOKPLOY_API_KEY: API key for Dokploy
+#   - TELEGRAM_BOT_TOKEN: (optional) Telegram bot token for notifications
+#   - TELEGRAM_CHAT_ID: (optional) Telegram chat ID for notifications
+#   - TELEGRAM_INFRASTUCTURE_THREAD_ID: (optional) Telegram thread ID for notifications
+#
+# Required GitHub variables (repository):
+#   - CI_ENABLED: Set to "true" to run build, deploy, and Telegram. When unset or not "true", those jobs are skipped.
+#   - DOKPLOY_URL: Dokploy server URL (repository wide)
+#
+# Required GitHub variables (per environment):
+#   - NEXT_PUBLIC_BASE_URL: Base URL for the app
+#   - NEXT_PUBLIC_POSTHOG_KEY: PostHog project key
+#   - DOKPLOY_APPLICATION_ID: Dokploy application ID
+#
+# Container image: ghcr.io/<owner>/<repo> (derived from github.repository, lowercased)
+
+name: Build & Deploy
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/web/**'
+      - 'packages/**'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'turbo.json'
+      - '.github/workflows/deploy.yml'
+      - 'apps/web/Dockerfile'
+
+permissions: {}
+
+jobs:
+  build:
+    if: vars.CI_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+
+    environment: production
+
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+
+      - name: Set container image name (ghcr.io/owner/repo)
+        run: |
+          IMG="ghcr.io/$(echo "${{ github.repository }}" | tr '[:upper:]' '[:lower:]')"
+          echo "IMAGE_NAME=${IMG}" >> "${GITHUB_ENV}"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
+
+      - name: Login to GHCR
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build & push
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+        with:
+          context: .
+          file: ./apps/web/Dockerfile
+          push: true
+          tags: ${{ env.IMAGE_NAME }}:${{ github.ref_name }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          build-args: |
+            NEXT_PUBLIC_BASE_URL=${{ vars.NEXT_PUBLIC_BASE_URL }}
+            NEXT_PUBLIC_POSTHOG_KEY=${{ vars.NEXT_PUBLIC_POSTHOG_KEY }}
+            RUNTIME_ENV=production
+            COMMIT_HASH=${{ github.sha }}
+
+  wait-for-image:
+    runs-on: ubuntu-latest
+    needs: build
+    permissions:
+      contents: read
+      packages: read
+
+    environment: production
+
+    steps:
+      - name: Wait for image availability
+        run: |
+          IMAGE="ghcr.io/$(echo '${{ github.repository }}' | tr '[:upper:]' '[:lower:]'):${{ github.ref_name }}"
+          MAX_RETRIES=30
+          RETRY_DELAY=5
+
+          echo "Waiting for image $IMAGE to be available..."
+
+          # Login to GHCR to check manifest
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+
+          for i in $(seq 1 $MAX_RETRIES); do
+            if docker manifest inspect "$IMAGE" > /dev/null 2>&1; then
+              echo "✅ Image is available!"
+              exit 0
+            fi
+            echo "Attempt $i/$MAX_RETRIES: Image not yet available, waiting ${RETRY_DELAY}s..."
+            sleep $RETRY_DELAY
+          done
+
+          echo "❌ Image not available after $MAX_RETRIES attempts"
+          exit 1
+
+  deploy:
+    runs-on: ubuntu-latest
+    needs: wait-for-image
+    permissions: {}
+    environment: production
+
+    steps:
+      - name: Trigger Dokploy Deployment
+        run: |
+          COMMIT_MSG="$(jq -r '.head_commit.message // ""' "${GITHUB_EVENT_PATH}")"
+          COMMIT_HASH="${GITHUB_SHA:0:7}"
+          echo "URL: ${{ vars.DOKPLOY_URL }}/api/application.deploy"
+          PAYLOAD=$(jq -n \
+            --arg appId "${{ vars.DOKPLOY_APPLICATION_ID }}" \
+            --arg title "${COMMIT_MSG}" \
+            --arg desc "${COMMIT_HASH}" \
+            '{applicationId: $appId, title: $title, description: $desc}')
+          HTTP_STATUS=$(curl -X 'POST' \
+            "${{ vars.DOKPLOY_URL }}/api/application.deploy" \
+            -H 'accept: application/json' \
+            -H "x-api-key: ${{ secrets.DOKPLOY_API_KEY }}" \
+            -H 'Content-Type: application/json' \
+            -d "$PAYLOAD" \
+            -o /tmp/dokploy_response.json \
+            -w "%{http_code}" \
+            -s)
+          echo "HTTP Status: ${HTTP_STATUS}"
+          if [ "${HTTP_STATUS}" != "200" ]; then
+            echo "❌ Deployment trigger failed with HTTP ${HTTP_STATUS}"
+            ERROR_MESSAGE="$(jq -r '.message // .error // empty' /tmp/dokploy_response.json 2>/dev/null || true)"
+            if [ -n "${ERROR_MESSAGE}" ]; then
+              echo "Dokploy error: ${ERROR_MESSAGE}"
+            fi
+            exit 1
+          fi
+          echo "✅ Deployment triggered successfully"
+
+  notify-telegram:
+    runs-on: ubuntu-latest
+    needs: [build, wait-for-image, deploy]
+    if: always() && vars.CI_ENABLED == 'true'
+    permissions: {}
+    env:
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      TELEGRAM_THREAD_ID: ${{ secrets.TELEGRAM_INFRASTUCTURE_THREAD_ID }}
+    steps:
+      - name: Check if workflow was cancelled
+        id: check-cancelled
+        run: |
+          if [ "${{ needs.build.result }}" == "cancelled" ] || [ "${{ needs.wait-for-image.result }}" == "cancelled" ] || [ "${{ needs.deploy.result }}" == "cancelled" ]; then
+            echo "cancelled=true" >> $GITHUB_OUTPUT
+          else
+            echo "cancelled=false" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Determine notification message
+        id: check-status
+        if: steps.check-cancelled.outputs.cancelled == 'false'
+        run: |
+          if [ "${{ needs.build.result }}" == "failure" ] || [ "${{ needs.wait-for-image.result }}" == "failure" ] || [ "${{ needs.deploy.result }}" == "failure" ]; then
+            echo "status=❌" >> $GITHUB_OUTPUT
+            echo "message=Deployment failed (production)" >> $GITHUB_OUTPUT
+
+            FAILED_JOBS=""
+            [ "${{ needs.build.result }}" == "failure" ] && FAILED_JOBS="${FAILED_JOBS}build "
+            [ "${{ needs.wait-for-image.result }}" == "failure" ] && FAILED_JOBS="${FAILED_JOBS}wait-for-image "
+            [ "${{ needs.deploy.result }}" == "failure" ] && FAILED_JOBS="${FAILED_JOBS}deploy "
+
+            echo "failed_jobs=${FAILED_JOBS}" >> $GITHUB_OUTPUT
+          else
+            echo "status=✅" >> $GITHUB_OUTPUT
+            echo "message=Deployment successful (production)" >> $GITHUB_OUTPUT
+            echo "failed_jobs=" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Notify Telegram
+        if: steps.check-cancelled.outputs.cancelled == 'false' && env.TELEGRAM_BOT_TOKEN != '' && env.TELEGRAM_CHAT_ID != ''
+        run: |
+          COMMIT_MSG="$(jq -r '.head_commit.message // ""' "${GITHUB_EVENT_PATH}")"
+          COMMIT_HASH="${GITHUB_SHA:0:7}"
+          ENV="production"
+          RUN_URL="https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+
+          if [ "${{ steps.check-status.outputs.status }}" == "❌" ]; then
+            TEXT=$(printf "❌ Deployment failed (%s)\n\n%s %s\nBranch: %s\nFailed jobs: %s\nWorkflow: %s\nRun: %s" \
+              "${ENV}" \
+              "${COMMIT_HASH}" \
+              "${COMMIT_MSG}" \
+              "${{ github.ref_name }}" \
+              "${{ steps.check-status.outputs.failed_jobs }}" \
+              "${{ github.workflow }}" \
+              "${{ github.run_id }}")
+
+            PAYLOAD=$(jq -n \
+              --arg chatId "${TELEGRAM_CHAT_ID}" \
+              --arg threadId "${TELEGRAM_THREAD_ID}" \
+              --arg text "${TEXT}" \
+              --arg url "${RUN_URL}" \
+              '{
+                chat_id: $chatId,
+                text: $text,
+                reply_markup: {
+                  inline_keyboard: [
+                    [
+                      {
+                        text: "🔍 View Run",
+                        url: $url
+                      }
+                    ]
+                  ]
+                }
+              } + (if $threadId == "" then {} else {message_thread_id: ($threadId | tonumber)} end)')
+          else
+            TEXT=$(printf "✅ Deployment successful (%s)\n\n%s %s" \
+              "${ENV}" \
+              "${COMMIT_HASH}" \
+              "${COMMIT_MSG}")
+
+            PAYLOAD=$(jq -n \
+              --arg chatId "${TELEGRAM_CHAT_ID}" \
+              --arg threadId "${TELEGRAM_THREAD_ID}" \
+              --arg text "${TEXT}" \
+              '{
+                chat_id: $chatId,
+                text: $text
+              } + (if $threadId == "" then {} else {message_thread_id: ($threadId | tonumber)} end)')
+          fi
+
+          curl -X 'POST' \
+            "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+            -H 'Content-Type: application/json' \
+            -d "${PAYLOAD}"

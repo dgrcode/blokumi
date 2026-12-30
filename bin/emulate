@@ -1,0 +1,198 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+usage() {
+  cat <<'EOF'
+Usage:
+  bin/emulate ios
+  bin/emulate android
+  bin/emulate all
+
+Starts local simulators/emulators for mobile development and Maestro runs.
+
+Environment overrides:
+  IOS_SIMULATOR_NAME   Preferred iOS simulator name, for example "iPhone 16"
+  ANDROID_AVD          Preferred Android AVD name
+EOF
+}
+
+fail() {
+  echo "Error: $*" >&2
+  exit 1
+}
+
+find_android_emulator() {
+  if command -v emulator >/dev/null 2>&1; then
+    command -v emulator
+    return
+  fi
+
+  for candidate in \
+    "${ANDROID_HOME:-}/emulator/emulator" \
+    "${ANDROID_SDK_ROOT:-}/emulator/emulator" \
+    "$HOME/Library/Android/sdk/emulator/emulator"; do
+    if [[ -n "$candidate" && -x "$candidate" ]]; then
+      printf '%s\n' "$candidate"
+      return
+    fi
+  done
+
+  return 1
+}
+
+select_android_avd() {
+  local emulator_bin="$1"
+  local avds=()
+  local avd
+
+  while IFS= read -r avd; do
+    [[ -n "$avd" ]] && avds+=("$avd")
+  done < <("$emulator_bin" -list-avds)
+
+  if [[ ${#avds[@]} -eq 0 ]]; then
+    fail "No Android AVDs found. Create one with the Android CLI: android emulator create"
+  fi
+
+  if [[ -n "${ANDROID_AVD:-}" ]]; then
+    for avd in "${avds[@]}"; do
+      if [[ "$avd" == "$ANDROID_AVD" ]]; then
+        printf '%s\n' "$ANDROID_AVD"
+        return
+      fi
+    done
+    fail "ANDROID_AVD='$ANDROID_AVD' does not match any installed AVD."
+  fi
+
+  if [[ ${#avds[@]} -eq 1 ]]; then
+    printf '%s\n' "${avds[0]}"
+    return
+  fi
+
+  if command -v gum >/dev/null 2>&1; then
+    printf '%s\n' "${avds[@]}" | gum choose --header "Choose Android emulator"
+    return
+  fi
+
+  if command -v fzf >/dev/null 2>&1; then
+    printf '%s\n' "${avds[@]}" | fzf --prompt "Android emulator> "
+    return
+  fi
+
+  if [[ ! -t 0 ]]; then
+    fail "Multiple Android AVDs found. Set ANDROID_AVD to choose one: ${avds[*]}"
+  fi
+
+  echo "Choose Android emulator:"
+  select avd in "${avds[@]}"; do
+    if [[ -n "${avd:-}" ]]; then
+      printf '%s\n' "$avd"
+      return
+    fi
+    echo "Invalid selection." >&2
+  done
+}
+
+start_ios() {
+  if [[ "$(uname -s)" != "Darwin" ]]; then
+    fail "iOS Simulator is only available on macOS."
+  fi
+
+  command -v xcrun >/dev/null 2>&1 || fail "xcrun not found. Install Xcode and Xcode Command Line Tools."
+
+  local booted_udid
+  booted_udid="$(xcrun simctl list devices booted -j | node -e '
+const data = JSON.parse(require("fs").readFileSync(0, "utf8"));
+for (const devices of Object.values(data.devices)) {
+  const device = devices.find(d => d.isAvailable && d.state === "Booted" && /iPhone/.test(d.name));
+  if (device) {
+    console.log(device.udid);
+    process.exit(0);
+  }
+}
+process.exit(1);
+' 2>/dev/null || true)"
+
+  if [[ -n "$booted_udid" ]]; then
+    echo "iOS simulator already booted: $booted_udid"
+    open -a Simulator
+    return
+  fi
+
+  local target_name="${IOS_SIMULATOR_NAME:-}"
+  local target_udid
+  if [[ -n "$target_name" ]]; then
+    target_udid="$(xcrun simctl list devices available -j | TARGET_NAME="$target_name" node -e '
+const data = JSON.parse(require("fs").readFileSync(0, "utf8"));
+const target = process.env.TARGET_NAME;
+for (const devices of Object.values(data.devices)) {
+  const device = devices.find(d => d.isAvailable && d.name === target);
+  if (device) {
+    console.log(device.udid);
+    process.exit(0);
+  }
+}
+process.exit(1);
+' 2>/dev/null || true)"
+    [[ -n "$target_udid" ]] || fail "IOS_SIMULATOR_NAME='$target_name' was not found."
+  else
+    target_udid="$(xcrun simctl list devices available -j | node -e '
+const data = JSON.parse(require("fs").readFileSync(0, "utf8"));
+const preferred = [/iPhone 16 Pro$/, /iPhone 16$/, /iPhone 15 Pro$/, /iPhone 15$/, /iPhone/];
+const all = Object.values(data.devices).flat().filter(d => d.isAvailable && /iPhone/.test(d.name));
+for (const pattern of preferred) {
+  const device = all.find(d => pattern.test(d.name));
+  if (device) {
+    console.log(device.udid);
+    process.exit(0);
+  }
+}
+process.exit(1);
+' 2>/dev/null || true)"
+    [[ -n "$target_udid" ]] || fail "No available iPhone simulator found. Install one in Xcode > Settings > Platforms."
+  fi
+
+  echo "Booting iOS simulator: $target_udid"
+  xcrun simctl boot "$target_udid" >/dev/null 2>&1 || true
+  open -a Simulator
+}
+
+start_android() {
+  local emulator_bin
+  emulator_bin="$(find_android_emulator)" || fail "Android emulator not found. Install it with the Android CLI (android sdk install emulator), or set ANDROID_HOME."
+
+  local avd
+  avd="$(select_android_avd "$emulator_bin")"
+
+  echo "Starting Android emulator: $avd"
+  nohup "$emulator_bin" -avd "$avd" >/dev/null 2>&1 &
+}
+
+main() {
+  local target="${1:-}"
+
+  case "$target" in
+    ios)
+      start_ios
+      ;;
+    android)
+      start_android
+      ;;
+    all)
+      start_ios
+      start_android
+      ;;
+    -h|--help|help)
+      usage
+      ;;
+    "")
+      usage
+      exit 1
+      ;;
+    *)
+      usage >&2
+      exit 1
+      ;;
+  esac
+}
+
+main "$@"

@@ -1,0 +1,38 @@
+# The Show bars toggle on entry detail keeps its state when the entry
+# opens again.
+appId: ${MAESTRO_APP_ID}
+tags:
+  - level-3
+  - authenticated
+---
+- launchApp:
+    clearState: true
+- runFlow:
+    file: ../subflows/login.yaml
+- runFlow:
+    file: ../subflows/seed.yaml
+    env:
+      FIXTURE: basic
+- tapOn: Eggs on toast.*
+- assertVisible:
+    id: entry-bars-toggle
+    checked: true
+
+- tapOn:
+    id: entry-bars-toggle
+- assertVisible:
+    id: entry-bars-toggle
+    checked: false
+- tapOn: Back to home
+- tapOn: Eggs on toast.*
+- assertVisible:
+    id: entry-bars-toggle
+    checked: false
+
+- tapOn:
+    id: entry-bars-toggle
+- tapOn: Back to home
+- tapOn: Eggs on toast.*
+- assertVisible:
+    id: entry-bars-toggle
+    checked: true

@@ -1,0 +1,45 @@
+# The Show bars toggle on Home keeps its state after a visit to another
+# screen and after a restart.
+appId: ${MAESTRO_APP_ID}
+tags:
+  - level-3
+  - authenticated
+---
+- launchApp:
+    clearState: true
+- runFlow:
+    file: ../subflows/login.yaml
+- runFlow:
+    file: ../subflows/seed.yaml
+    env:
+      FIXTURE: basic
+- assertVisible:
+    id: home-bars-toggle
+    checked: true
+
+- tapOn:
+    id: home-bars-toggle
+- assertVisible:
+    id: home-bars-toggle
+    checked: false
+- tapOn: Eggs on toast.*
+- tapOn: Back to home
+- assertVisible:
+    id: home-bars-toggle
+    checked: false
+- runFlow: ../subflows/restart.yaml
+- assertVisible:
+    id: home-bars-toggle
+    checked: false
+
+- tapOn:
+    id: home-bars-toggle
+- tapOn: Eggs on toast.*
+- tapOn: Back to home
+- assertVisible:
+    id: home-bars-toggle
+    checked: true
+- runFlow: ../subflows/restart.yaml
+- assertVisible:
+    id: home-bars-toggle
+    checked: true

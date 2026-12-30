@@ -1,0 +1,17 @@
+{
+  "key": "maestro failed read",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions"
+  },
+  "response": {
+    "status": 400,
+    "contentType": "application/json",
+    "body": {
+      "error": {
+        "message": "Hand-made failure for the Maestro flows.",
+        "code": 400
+      }
+    }
+  }
+}

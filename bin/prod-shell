@@ -1,0 +1,50 @@
+#!/bin/bash
+
+cd "$START_DIR"
+
+if [ "$IS_PRODUCTION" != true ]; then
+    echo "❌ This script can only be run in production mode!"
+    echo "Use 'bin/web prod' to start production mode."
+    echo ""
+    echo "Press any key to close..."
+    read -n 1
+    exit 1
+fi
+
+if [ ! -f ".env.production" ]; then
+    echo "❌ .env.production file not found!"
+    echo "Please create .env.production with your production environment variables."
+    echo ""
+    echo "Press any key to close..."
+    read -n 1
+    exit 1
+fi
+
+
+# Export environment variables from .env.production
+set -a
+source .env.production
+set +a
+export NODE_ENV=production
+
+# Clear screen and show production banner
+clear
+echo "#####################################################"
+echo "#                                                   #"
+echo "#  oooooooooo  oooooooooo    ooooooo   ooooooooo    #"
+echo "#   888    888  888    888 o888   888o  888    88o  #"
+echo "#   888oooo88   888oooo88  888     888  888    888  #"
+echo "#   888         888  88o   888o   o888  888    888  #"
+echo "#  o888o       o888o  88o8   88ooo88   o888ooo88    #"
+echo "#                                                   #"
+echo "#####################################################"
+
+echo ''
+echo 'Environment loaded:'
+echo "  NODE_ENV: $NODE_ENV"
+echo "  RUNTIME_ENV: $RUNTIME_ENV"
+DATABASE_LOCATION="${DATABASE_URL##*@}"
+echo "  DATABASE: ${DATABASE_LOCATION%%\?*}"
+echo ''
+echo ''
+

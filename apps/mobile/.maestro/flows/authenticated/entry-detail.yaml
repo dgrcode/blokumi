@@ -1,0 +1,115 @@
+# Change an entry on its detail screen, then delete it.
+# Moving an entry to another slot is missing: Maestro cannot see the items of the
+# "Meal" dropdown on iOS. See https://github.com/mobile-dev-inc/maestro/issues/2451
+appId: ${MAESTRO_APP_ID}
+tags:
+  - level-1
+  - authenticated
+---
+- launchApp:
+    clearState: true
+- runFlow:
+    file: ../subflows/login.yaml
+- runFlow:
+    file: ../subflows/seed.yaml
+    env:
+      FIXTURE: basic
+- tapOn: Chicken and rice bowl.*
+- extendedWaitUntil:
+    visible:
+      id: entry-detail-screen
+    timeout: 10000
+
+# Rename.
+- tapOn:
+    id: entry-title-input
+- longPressOn:
+    id: entry-title-input
+- tapOn: Select All
+- inputText: Rice bowl
+- pressKey: Enter
+
+# Change the grams of a product.
+- tapOn: Grams of Cooked brown rice
+- eraseText
+- inputText: '250'
+- tapOn: Products
+- assertVisible: 308 kcal
+
+# Swap the rice for pasta.
+- tapOn: Cooked brown rice.*
+- tapOn:
+    id: entry-product-swap
+- tapOn:
+    id: entry-product-search-field
+- inputText: pasta
+- tapOn:
+    id: product-row-mock-seed-product-pasta
+- assertVisible:
+    id: entry-product-compare
+- tapOn: Replace
+- extendedWaitUntil:
+    visible: Grams of Cooked pasta
+    timeout: 10000
+- assertNotVisible: Grams of Cooked brown rice
+
+# Open the product page from the sheet.
+- tapOn: Grilled chicken breast.*
+- tapOn:
+    id: entry-product-details
+- extendedWaitUntil:
+    visible:
+      id: product-screen
+    timeout: 10000
+- tapOn: Back to products
+- assertVisible:
+    id: entry-detail-screen
+
+# Remove a product.
+- tapOn: Olive oil.*
+- tapOn:
+    id: entry-product-remove
+- assertVisible: Removed Olive oil
+- assertNotVisible: Grams of Olive oil
+
+# Add a product from the pick screen.
+- tapOn:
+    id: entry-add-product
+- extendedWaitUntil:
+    visible:
+      id: product-pick-screen
+    timeout: 10000
+- tapOn:
+    id: product-row-mock-seed-product-apple
+- extendedWaitUntil:
+    visible: Grams of Apple
+    timeout: 10000
+
+# Home shows the new name.
+- tapOn: Back to home
+- extendedWaitUntil:
+    visible:
+      id: home-screen
+    timeout: 10000
+- assertVisible: Rice bowl.*
+- assertNotVisible: Chicken and rice bowl.*
+
+# Delete the entry.
+- tapOn: Rice bowl.*
+- extendedWaitUntil:
+    visible:
+      id: entry-detail-screen
+    timeout: 10000
+- scrollUntilVisible:
+    element:
+      id: entry-delete-button
+- tapOn:
+    id: entry-delete-button
+- assertVisible: Delete this entry\?
+- tapOn: Delete
+- extendedWaitUntil:
+    visible:
+      id: home-screen
+    timeout: 10000
+- assertNotVisible: Rice bowl.*
+- assertVisible: Eggs on toast.*

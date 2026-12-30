@@ -1,0 +1,52 @@
+# The scanner asks for the camera with Allow camera, and sends the user to
+# the system settings with Open settings when the camera is denied.
+appId: ${MAESTRO_APP_ID}
+tags:
+  - level-2
+  - authenticated
+---
+# Allow camera: the system prompt opens, and the camera view shows after Allow.
+- launchApp:
+    clearState: true
+    permissions:
+      camera: unset
+- runFlow:
+    file: ../subflows/login.yaml
+- runFlow: ../subflows/open-scanner.yaml
+- tapOn:
+    id: product-scan-allow-camera
+- tapOn: Allow|While using the app
+- extendedWaitUntil:
+    visible: Point the camera at the barcode
+    timeout: 10000
+
+# Open settings: a denied camera sends the user to the system settings.
+- launchApp:
+    clearState: true
+    permissions:
+      camera: deny
+- runFlow:
+    file: ../subflows/login.yaml
+- runFlow: ../subflows/open-scanner.yaml
+# Android lets the app ask again after one denial. Open settings shows only
+# after the user denies the camera twice.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - repeat:
+          times: 2
+          commands:
+            - tapOn:
+                id: product-scan-allow-camera
+            - tapOn: Don.t allow
+      # Android can show the Settings page of an earlier run in place of App info.
+      - stopApp: com.android.settings
+- tapOn:
+    id: product-scan-open-settings
+- extendedWaitUntil:
+    notVisible:
+      id: product-scan-screen
+    timeout: 10000
+# iOS opens the app page of Settings, and Android opens App info.
+- assertVisible: Camera|Permissions

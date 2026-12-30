@@ -1,0 +1,26 @@
+{
+  "key": "0012970425035",
+  "request": {
+    "method": "GET",
+    "url": "https://world.openfoodfacts.org/api/v2/product/0012970425035?fields=code%2Cproduct_name%2Cbrands%2Cproduct_quantity_unit%2Cnutriments"
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": "0012970425035",
+      "status": 1,
+      "status_verbose": "product found",
+      "product": {
+        "product_name": "Nutella",
+        "brands": "Nutella",
+        "nutriments": {
+          "energy-kcal_100g": 539,
+          "proteins_100g": 6.3,
+          "carbohydrates_100g": 57.5,
+          "fat_100g": 30.9
+        }
+      }
+    }
+  }
+}

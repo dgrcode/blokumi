@@ -1,0 +1,73 @@
+# Search the library, filter the unverified products, and mark
+# one as verified.
+appId: ${MAESTRO_APP_ID}
+tags:
+  - level-2
+  - authenticated
+---
+- launchApp:
+    clearState: true
+- runFlow:
+    file: ../subflows/login.yaml
+- runFlow:
+    file: ../subflows/seed.yaml
+    env:
+      FIXTURE: products
+- tapOn:
+    id: products-button
+- extendedWaitUntil:
+    visible:
+      id: products-screen
+    timeout: 10000
+- assertVisible: Open Almonds
+
+# Search, no results, clear.
+- tapOn:
+    id: products-search
+- inputText: oat
+- assertVisible: Open Rolled oats
+- assertNotVisible: Open Almonds
+- eraseText
+- inputText: zzz
+- assertVisible:
+    id: products-no-results
+- tapOn:
+    id: products-search-clear
+- assertVisible: Open Almonds
+
+# The search clears when another screen opens over the pager.
+- tapOn:
+    id: products-search
+- inputText: oat
+- pressKey: Enter
+- assertNotVisible: Open Almonds
+- tapOn:
+    id: tab-add-button
+- tapOn:
+    id: product-form-cancel
+- assertVisible: Open Almonds
+
+# The Unverified filter, mark a product as verified, then Show all
+# products.
+- tapOn:
+    id: products-to-verify
+- assertVisible: Open Granola bar, to verify
+- assertVisible: Open Lentil soup, to verify
+- assertNotVisible: Open Almonds
+- tapOn: Open Granola bar, to verify
+- extendedWaitUntil:
+    visible:
+      id: product-screen
+    timeout: 10000
+- tapOn:
+    id: product-verify-button
+- extendedWaitUntil:
+    notVisible:
+      id: product-verify-button
+    timeout: 10000
+- tapOn: Back to products
+- assertVisible: Open Lentil soup, to verify
+- assertNotVisible: Open Granola bar.*
+- tapOn:
+    id: products-to-verify-close
+- assertVisible: Open Almonds

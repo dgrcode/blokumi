@@ -1,0 +1,49 @@
+# Sign up with a new email, verify it with the link from the Resend mock,
+# then log in. Needs the web app in mock mode (bin/web dev:maestro).
+appId: ${MAESTRO_APP_ID}
+tags:
+  - level-1
+  - unauthenticated
+---
+- launchApp:
+    clearState: true
+- runFlow:
+    file: ../subflows/ensure-logged-out.yaml
+- evalScript: ${output.email = 'maestro+' + Date.now() + '@example.com'}
+- tapOn:
+    id: sign-up-link
+- tapOn:
+    id: sign-up-name-input
+- inputText: Maestro
+- tapOn:
+    id: sign-up-email-input
+- inputText: ${output.email}
+- tapOn:
+    id: sign-up-password-input
+- inputText: password123
+- pressKey: Enter
+- tapOn:
+    id: sign-up-submit-button
+- extendedWaitUntil:
+    visible:
+      id: check-email-screen
+    timeout: 20000
+- assertVisible: Check your email
+- runScript:
+    file: ../scripts/verify-email.js
+    env:
+      EMAIL: ${output.email}
+- tapOn:
+    id: check-email-login-link
+- tapOn:
+    id: login-email-input
+- inputText: ${output.email}
+- tapOn:
+    id: login-password-input
+- inputText: password123
+- tapOn:
+    id: login-submit-button
+- extendedWaitUntil:
+    visible:
+      id: analytics-button
+    timeout: 20000

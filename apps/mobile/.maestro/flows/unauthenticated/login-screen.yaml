@@ -1,0 +1,17 @@
+# Smoke test: app launches and shows the login screen (no backend credentials required).
+appId: ${MAESTRO_APP_ID}
+tags:
+  - level-1
+  - smoke
+  - unauthenticated
+---
+- launchApp:
+    clearState: true
+- runFlow:
+    file: ../subflows/ensure-logged-out.yaml
+- assertVisible:
+    id: login-email-input
+- assertVisible:
+    id: login-password-input
+- assertVisible:
+    id: login-submit-button

@@ -1,0 +1,69 @@
+# An empty day shows the empty state. The date picker changes
+# the month and picks a day. Log food logs to that day. Back to Today returns.
+appId: ${MAESTRO_APP_ID}
+tags:
+  - level-2
+  - authenticated
+---
+- launchApp:
+    clearState: true
+- runFlow:
+    file: ../subflows/login.yaml
+- runFlow:
+    file: ../subflows/seed.yaml
+    env:
+      FIXTURE: products
+
+# A new install has no entries.
+- assertVisible:
+    id: home-empty
+
+# The 15th of the previous month.
+- evalScript: >-
+    ${output.pastDayId = (function () {
+      var day = new Date();
+      day.setDate(1);
+      day.setMonth(day.getMonth() - 1);
+      var month = ('0' + (day.getMonth() + 1)).slice(-2);
+      return 'home-date-' + day.getFullYear() + '-' + month + '-15';
+    })()}
+- tapOn:
+    id: home-date-picker
+- assertVisible:
+    id: home-calendar
+- tapOn: Previous month
+- tapOn:
+    id: ${output.pastDayId}
+- assertNotVisible:
+    id: home-calendar
+- assertNotVisible:
+    id: home-date-picker
+    text: Today
+- assertVisible:
+    id: home-empty
+
+# Log food shows the day and logs to it.
+- tapOn:
+    id: tab-add-button
+- assertVisible:
+    id: log-food-date
+- tapOn: My products
+- tapOn:
+    id: log-food-search
+- inputText: Banana
+- tapOn: Add Banana
+- tapOn:
+    id: log-food-save-button
+- extendedWaitUntil:
+    visible: Banana, .* grams
+    timeout: 10000
+
+- tapOn:
+    id: home-date-picker
+- tapOn:
+    id: home-back-to-today
+- assertVisible:
+    id: home-date-picker
+    text: Today
+- assertVisible:
+    id: home-empty

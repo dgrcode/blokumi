@@ -1,0 +1,13 @@
+# From Home: opens the barcode scanner of a new product.
+appId: ${MAESTRO_APP_ID}
+---
+- tapOn:
+    id: products-button
+- tapOn:
+    id: tab-add-button
+- tapOn:
+    id: new-product-scan-button
+- extendedWaitUntil:
+    visible:
+      id: product-scan-screen
+    timeout: 10000

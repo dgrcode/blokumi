@@ -1,0 +1,23 @@
+# Go from Login to Sign up and back.
+appId: ${MAESTRO_APP_ID}
+tags:
+  - level-3
+  - smoke
+  - unauthenticated
+---
+- launchApp:
+    clearState: true
+- runFlow:
+    file: ../subflows/ensure-logged-out.yaml
+- tapOn:
+    id: sign-up-link
+- assertVisible:
+    id: sign-up-name-input
+- assertVisible:
+    id: sign-up-email-input
+- assertVisible:
+    id: sign-up-password-input
+- tapOn:
+    id: login-link
+- assertVisible:
+    id: login-email-input
