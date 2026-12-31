@@ -15,3 +15,5 @@ tags:
     id: login-password-input
 - assertVisible:
     id: login-submit-button
+- assertVisible:
+    id: forgot-password-link

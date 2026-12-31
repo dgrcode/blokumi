@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Link, router } from 'expo-router';
-import { Alert, Text, View } from 'react-native';
+import { Alert, Linking, Text, View } from 'react-native';
 import { signIn } from '@/lib/auth';
+import { getBackendBaseUrl } from '@/lib/runtime';
 import { Button, Input } from '@/components/ui';
 import { showPage } from '@/features/tab-pager/page-store';
 
@@ -74,6 +75,19 @@ export default function Login() {
             {loading ? 'Logging in...' : 'Login'}
           </Text>
         </Button>
+
+        <Text
+          testID='forgot-password-link'
+          accessibilityRole='link'
+          className='text-muted-foreground mt-2 text-center text-sm'
+          onPress={() =>
+            Linking.openURL(
+              `${getBackendBaseUrl()}/forgot-password?email=${encodeURIComponent(email)}`
+            )
+          }
+        >
+          Forgot your password?
+        </Text>
 
         <Link href='/(auth)/sign-up' asChild>
           <Text
