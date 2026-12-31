@@ -1,5 +1,4 @@
 import Image from 'next/image';
-import Link from 'next/link';
 import {
   Barcode,
   Camera,
@@ -9,7 +8,7 @@ import {
   Target,
 } from 'lucide-react';
 import { Button } from '@workspace/ui/components/button';
-import { APP_NAME } from '@/lib/constants';
+import { APP_NAME, APP_REPOSITORY_URL } from '@/lib/constants';
 
 const features = [
   {
@@ -59,14 +58,13 @@ export default function Home() {
             A food log that is fast to fill in. Tell {APP_NAME} what you ate,
             and see your protein, carbs, fat and calories against your goals.
           </p>
-          <div className='flex w-full flex-col justify-center gap-2 sm:flex-row lg:justify-start'>
-            <Button asChild className='w-full sm:w-auto'>
-              <Link href='/signup'>Create account</Link>
-            </Button>
-            <Button asChild variant='outline'>
-              <Link href='/login'>Login</Link>
-            </Button>
-          </div>
+          <p className='text-muted-foreground mb-8 max-w-xl'>
+            {APP_NAME} is in development and is not released yet. The code is
+            open source.
+          </p>
+          <Button asChild className='w-full sm:w-auto'>
+            <a href={APP_REPOSITORY_URL}>View on GitHub</a>
+          </Button>
         </div>
         <div className='flex justify-center'>
           <Image

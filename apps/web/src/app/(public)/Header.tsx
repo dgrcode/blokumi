@@ -1,14 +1,9 @@
-'use client';
-
 import Image from 'next/image';
 import Link from 'next/link';
 import { Button } from '@workspace/ui/components/button';
-import { APP_NAME } from '@/lib/constants';
-import { useUser } from '@/hooks/useUser';
+import { APP_NAME, APP_REPOSITORY_URL } from '@/lib/constants';
 
 const Header = () => {
-  const user = useUser();
-
   return (
     <header className='p-4'>
       <div className='container mx-auto'>
@@ -29,16 +24,9 @@ const Header = () => {
             <Button variant='link' className='hidden sm:inline-flex' asChild>
               <Link href='/#features'>Features</Link>
             </Button>
-            {!user && (
-              <>
-                <Button variant='link' className='cursor-pointer' asChild>
-                  <Link href='/login'>Login</Link>
-                </Button>
-                <Button className='cursor-pointer' asChild>
-                  <Link href='/signup'>Create account</Link>
-                </Button>
-              </>
-            )}
+            <Button variant='link' asChild>
+              <a href={APP_REPOSITORY_URL}>GitHub</a>
+            </Button>
           </div>
         </nav>
       </div>

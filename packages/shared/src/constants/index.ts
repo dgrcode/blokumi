@@ -1,6 +1,8 @@
 export const APP_NAME = 'Blokumi';
 export const APP_CONTACT_EMAIL = 'support@blokumi.com';
 export const APP_NO_REPLY_EMAIL = 'no-reply@mail.blokumi.com';
+/** The public source code of the app. */
+export const APP_REPOSITORY_URL = 'https://github.com/dgrcode/blokumi';
 export const APP_LEGAL_REGION = 'Portugal, EU';
 
 /**

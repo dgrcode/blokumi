@@ -12,7 +12,7 @@ How to run your own copy of Blokumi.
 
 ### Name and addresses
 
-- `packages/shared/src/constants/index.ts`: the name of the app, the contact email, the sender of the emails, the legal region and the link schemes.
+- `packages/shared/src/constants/index.ts`: the name of the app, the contact email, the sender of the emails, the address of the source code, the legal region and the link schemes.
 - `apps/web/src/lib/site.ts`: `SITE_TAGLINE`, the short description in the page title and in search results.
 
 ### Icons
