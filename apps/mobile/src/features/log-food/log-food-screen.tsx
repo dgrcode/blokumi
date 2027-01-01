@@ -461,7 +461,7 @@ export function LogFoodScreen() {
           className='flex-1'
           contentContainerClassName={cn(
             'gap-8 px-5 pt-5',
-            searchOpen ? 'pb-24' : 'pb-6'
+            searchOpen ? 'pb-24' : 'h-full pb-6'
           )}
           keyboardShouldPersistTaps='handled'
           keyboardDismissMode='on-drag'
@@ -546,8 +546,9 @@ export function LogFoodScreen() {
               searchOpen ? 'no-hide-descendants' : 'auto'
             }
             className={cn(
-              'gap-4',
-              searchOpen && 'absolute -top-[1000px] right-0 left-0 opacity-0'
+              searchOpen
+                ? 'absolute -top-[1000px] right-0 left-0 opacity-0'
+                : 'flex-1'
             )}
           >
             <TextInput
@@ -565,7 +566,7 @@ export function LogFoodScreen() {
               placeholder={
                 'Describe what you ate\n(e.g. Greek yogurt and a handful of blueberries)'
               }
-              className='type-heading-lg text-foreground max-h-44 min-h-[84px] p-0'
+              className='type-heading-lg text-foreground min-h-[84px] flex-1 p-0'
               placeholderTextColorClassName='accent-stone'
               cursorColorClassName='accent-foreground'
             />
