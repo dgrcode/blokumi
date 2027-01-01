@@ -101,6 +101,9 @@ export default (): ExpoConfig => {
     runtimeVersion: {
       policy: 'appVersion',
     },
+    updates: {
+      url: 'https://u.expo.dev/f04095f6-4095-4c5b-8478-7ad4b938e125',
+    },
     extra: {
       router: {},
       eas: {

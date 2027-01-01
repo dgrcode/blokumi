@@ -116,9 +116,26 @@ cd apps/mobile
 eas init
 ```
 
-`eas init` cannot change `app.config.ts`. Copy the project id that it prints to `extra.eas.projectId` in that file.
+`eas init` cannot change `app.config.ts`. Copy the project id that it prints to two places in that file: `extra.eas.projectId`, and the end of `updates.url`.
 
-To send usage statistics and error reports, add `EXPO_PUBLIC_POSTHOG_KEY` and `EXPO_PUBLIC_POSTHOG_API_HOST` to the `production` environment of the EAS project.
+Create `apps/mobile/.env.production`. Git ignores this file. To send no usage statistics and no error reports, leave out the two PostHog values:
+
+```bash
+RUNTIME_ENV="production"
+EXPO_PUBLIC_POSTHOG_KEY="<the project key>"
+EXPO_PUBLIC_POSTHOG_API_HOST="<the address of PostHog>"
+```
+
+Every installed app contains the `EXPO_PUBLIC_` values, so do not put a secret in them.
+
+The builds and the updates read these values from EAS, and not from the file. Send the file to EAS, and do it again after each change:
+
+```bash
+cd apps/mobile
+eas env:push production --path .env.production
+```
+
+The command stops if your Expo account shares a variable with the same name with all its projects. Delete the shared variable first, or set the value for this project with `eas env:create`.
 
 Then build the app from the root of the repository:
 
@@ -128,11 +145,7 @@ bin/mobile eas:build:android
 
 ### Updates without a new build
 
-`bin/eas-update --message "Describe the update"` publishes the JavaScript code to the installed apps that have the same version. **This does not work yet**: `app.config.ts` has no update address, so the installed apps do not look for updates. To turn it on, add this to `app.config.ts`, and make a new build:
-
-```ts
-updates: { url: 'https://u.expo.dev/<project id>' },
-```
+`bin/eas-update --message "Describe the update"` publishes the JavaScript code to the installed apps that have the same version. A change of native code, for example a new native package or a new icon, needs a new version and a new build.
 
 ## Production shell
 
