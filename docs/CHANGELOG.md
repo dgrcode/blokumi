@@ -2,6 +2,21 @@
 
 The versions before 1.0.0 were not public, so they have no commit in the public repo.
 
+## 1.0.1
+
+commit: [`b92ce80`](https://github.com/dgrcode/blokumi/commit/b92ce80)
+
+### Changed
+
+- The app has a new icon.
+- Analytics shows yesterday at the top of the week, and the oldest day at the bottom.
+- The text of "Share usage statistics" says that the app sends only the names of the screens and actions.
+
+### Fixed
+
+- "Today" shows the current day when the app opens again on a different day. Before, it could show the previous day.
+- The text field of Log food fills the free space. Before, a long description was cut after about 5 lines.
+
 ## 1.0.0
 
 commit: [`a2410aa`](https://github.com/dgrcode/blokumi/commit/a2410aa)
