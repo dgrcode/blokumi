@@ -1,8 +1,8 @@
 import { ExpoConfig } from 'expo/config';
 import { APP_NAME, APP_URL_SCHEMES } from '@workspace/shared/constants';
 
-const appVersion = '1.0.0';
-const bundleVersion = '1.0.0';
+const appVersion = '1.0.1';
+const bundleVersion = '1.0.1';
 
 /**
  * One row per environment. Bundle identifiers must stay in step with
