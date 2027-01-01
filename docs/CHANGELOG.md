@@ -4,7 +4,7 @@ The versions before 1.0.0 were not public, so they have no commit in the public 
 
 ## 1.0.0
 
-commit: [`8c27c14`](https://github.com/dgrcode/blokumi/commit/8c27c14)
+commit: [`a2410aa`](https://github.com/dgrcode/blokumi/commit/a2410aa)
 
 The first public version of Blokumi.
 
