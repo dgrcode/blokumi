@@ -89,7 +89,16 @@ describe('analytics model', () => {
       'Fat',
     ]);
     const [calories, protein] = summary.tabs;
-    expect(calories!.rows[0]).toMatchObject({
+    expect(calories!.rows.map(row => row.localDate)).toEqual([
+      '2026-09-17',
+      '2026-09-16',
+      '2026-09-15',
+      '2026-09-14',
+      '2026-09-13',
+      '2026-09-12',
+      '2026-09-11',
+    ]);
+    expect(calories!.rows[6]).toMatchObject({
       day: 'Fr',
       dayLabel: 'Friday 11 Sept',
       valueText: '2,250',
@@ -116,7 +125,8 @@ describe('analytics model', () => {
     const [calories] = summary.tabs;
     expect(summary.loggedDays).toBe(2);
     expect(calories!.average).toBe(2150);
-    expect(calories!.rows[0]).toMatchObject({
+    expect(calories!.rows.map(row => row.value)).toEqual([2200, 2100, null]);
+    expect(calories!.rows[2]).toMatchObject({
       value: null,
       valueText: '—',
       fill: 0,

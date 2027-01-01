@@ -116,6 +116,7 @@ type WeekTab = {
   unit: string;
   /** The average over the days with more than 0 kcal. Null when there are none. */
   average: number | null;
+  /** One row for each day, in the reverse order of the days in the read model. */
   rows: WeekRow[];
   target: number;
   /** The target's position on the bars, as a fraction of the full width. */
@@ -165,24 +166,26 @@ export function weekSummary(
       target,
       targetFraction: target / scale,
       format,
-      rows: week.days.map((day, index) => {
-        const value = values[index] ?? null;
-        const date = localDateAsDate(day.localDate);
-        const base = {
-          localDate: day.localDate,
-          day: weekdayFormat.format(date).slice(0, 2),
-          dayLabel: dayLabelFormat.format(date).replace(',', ''),
-        };
-        if (value === null) {
-          return { ...base, value, valueText: '—', fill: 0 };
-        }
-        return {
-          ...base,
-          value,
-          valueText: format(value),
-          fill: value / scale,
-        };
-      }),
+      rows: week.days
+        .map((day, index) => {
+          const value = values[index] ?? null;
+          const date = localDateAsDate(day.localDate);
+          const base = {
+            localDate: day.localDate,
+            day: weekdayFormat.format(date).slice(0, 2),
+            dayLabel: dayLabelFormat.format(date).replace(',', ''),
+          };
+          if (value === null) {
+            return { ...base, value, valueText: '—', fill: 0 };
+          }
+          return {
+            ...base,
+            value,
+            valueText: format(value),
+            fill: value / scale,
+          };
+        })
+        .reverse(),
     };
   };
 
