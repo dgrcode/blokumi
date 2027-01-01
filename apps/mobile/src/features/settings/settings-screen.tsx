@@ -262,7 +262,7 @@ export function SettingsScreen() {
               />
               <SettingsSwitchRow
                 title='Share usage statistics'
-                description={`${APP_NAME} sends the screens and actions you use anonymously, with a random id and without your account or your meals. Error reports are always sent.`}
+                description={`${APP_NAME} sends the names of the screens and actions you use, anonymously, with a random id and without your account or your meals. Error reports are always sent.`}
                 value={shareUsage}
                 onChange={setShareUsage}
                 testID='settings-share-usage'
