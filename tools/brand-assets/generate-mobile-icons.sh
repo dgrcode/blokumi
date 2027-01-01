@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Writes the mobile icons, Android adaptive foregrounds, and splash images
-# to apps/mobile/assets/images from marketing/brand/assets/icon.svg.
+# Writes the mobile icons, Android adaptive foregrounds, the Android themed
+# icon, and splash images to apps/mobile/assets/images from
+# marketing/brand/assets/icon.svg.
 # In the development variant, every solid shape is yellow.
 # Requires rsvg-convert and ImageMagick (brew install librsvg imagemagick).
 set -euo pipefail
@@ -14,8 +15,8 @@ DEV_COLOR='#FFD608'
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
-# Android shows only a centered circle of 66/108 of the adaptive foreground.
-ADAPTIVE_ARTWORK_SIZE=660
+# Android shows at most the centered 72/108 of the adaptive foreground.
+ADAPTIVE_ARTWORK_SIZE=683
 SPLASH_ARTWORK_SIZE=900
 
 DEV_SOURCE="$TMP/icon-dev.svg"
@@ -37,6 +38,11 @@ render() {
   rsvg-convert -w "$SPLASH_ARTWORK_SIZE" -h "$SPLASH_ARTWORK_SIZE" "$svg" \
     | magick - -background none -gravity center -extent 1284x2778 "$OUT/splash$suffix.png"
 }
+
+# Android replaces the color of the themed icon and keeps its opacity.
+sed 's|fill="[^"]*"/>|fill="white"/>|; s|fill-opacity="[^"]*"|fill-opacity="0.35"|' "$SOURCE" > "$TMP/monochrome.svg"
+rsvg-convert -w "$ADAPTIVE_ARTWORK_SIZE" -h "$ADAPTIVE_ARTWORK_SIZE" "$TMP/monochrome.svg" \
+  | magick - -background none -gravity center -extent 1024x1024 "$OUT/adaptive-monochrome.png"
 
 render '' "$SOURCE"
 render '-dev' "$DEV_SOURCE"

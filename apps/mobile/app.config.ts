@@ -58,6 +58,7 @@ export default (): ExpoConfig => {
     android: {
       adaptiveIcon: {
         foregroundImage: variant.adaptiveIconForeground,
+        monochromeImage: './assets/images/adaptive-monochrome.png',
         backgroundColor: '#222222',
       },
       package: variant.package,

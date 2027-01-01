@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Writes the web logo, Apple touch icon and PWA icons to apps/web from
-# marketing/brand/assets/icon.svg, and the favicon from icon-small.svg.
+# Writes the web logo, Apple touch icon and PWA icons to apps/web, and the
+# README logo to docs, from marketing/brand/assets/icon.svg. Writes the favicon
+# from icon-small.svg.
 # Each image shows the artwork on a #222222 tile.
 # Requires rsvg-convert and ImageMagick (brew install librsvg imagemagick).
 set -euo pipefail
@@ -27,6 +28,7 @@ with_tile "$SOURCE" > "$PUBLIC/logo.svg"
 with_tile "$SMALL_SOURCE" > "$TMP/small.svg"
 
 rsvg-convert -w 128 -h 128 "$PUBLIC/logo.svg" > "$PUBLIC/logo.png"
+rsvg-convert -w 256 -h 256 "$PUBLIC/logo.svg" > "$ROOT/docs/logo.png"
 
 # iOS applies its own corner mask to the Apple touch icon.
 for size in 180 192 512; do

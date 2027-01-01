@@ -17,7 +17,7 @@ How to run your own copy of Blokumi.
 
 ### Icons
 
-Replace the two SVG files in `marketing/brand/assets/`, without a background, and make all the icons from them. `icon-small.svg` is a simpler version for the favicon, and `icon.svg` is for everything else. You need ImageMagick and `rsvg-convert`.
+Replace the two SVG files in `marketing/brand/assets/`, without a background, and make all the icons from them. `icon-small.svg` has a smaller margin and is for the favicon, and `icon.svg` is for everything else. You need ImageMagick and `rsvg-convert`.
 
 ```bash
 tools/brand-assets/generate-web-icons.sh
