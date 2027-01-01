@@ -9,7 +9,7 @@ import Animated, {
 import Svg, { Line } from 'react-native-svg';
 import { useCSSVariable } from 'uniwind';
 import type { NutritionTargets } from '@workspace/shared/types/nutrition';
-import { toLocalDateKey } from '@/lib/local-date';
+import { useToday } from '@/lib/use-today';
 import { cn } from '@/lib/utils';
 import {
   CardTitle,
@@ -245,7 +245,7 @@ function useWeekSection(week: WeekSummary): DaySection {
 }
 
 export function AnalyticsScreen() {
-  const localDate = toLocalDateKey(new Date());
+  const localDate = useToday();
   const day = useDayData(localDate);
   const weekQuery = useWeekBeforeData(localDate);
   const dayData = day.data;

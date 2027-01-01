@@ -21,9 +21,9 @@ import {
   isLocalDate,
   localDateAsDate,
   previousLocalDate,
-  toLocalDateKey,
 } from '@/lib/local-date';
 import { createStoredFlag } from '@/lib/stored-flag';
+import { useToday } from '@/lib/use-today';
 import {
   cardLayoutTransition,
   ExpandToggle,
@@ -299,7 +299,7 @@ export function HomeScreen() {
   const router = useRouter();
   const foreground = useCSSVariable('--color-foreground') as string;
   const { date } = useLocalSearchParams<{ date?: string }>();
-  const today = toLocalDateKey(new Date());
+  const today = useToday();
   const localDate = isLocalDate(date) && date <= today ? date : today;
   const [showBars, setShowBars] = useShowBars();
 
